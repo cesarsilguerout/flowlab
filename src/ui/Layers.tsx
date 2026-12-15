@@ -49,7 +49,7 @@ export function LayerChips() {
   const dock = useStore((s) => s.dock);
   return (
     <motion.nav initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ ...uiTransition(), delay: 0.25 }} aria-label="Layers"
-      className="glass scroll fixed left-4 top-4 z-20 flex w-[158px] flex-col gap-0.5 overflow-y-auto p-1.5 max-[899px]:left-3 max-[899px]:right-3 max-[899px]:top-[98px] max-[899px]:w-auto max-[899px]:flex-row max-[899px]:overflow-x-auto"
+      className="glass scroll fixed left-4 top-4 z-20 flex w-[158px] flex-col gap-0.5 overflow-y-auto p-1.5 max-[999px]:left-3 max-[999px]:right-3 max-[999px]:top-[98px] max-[999px]:w-auto max-[999px]:flex-row max-[999px]:overflow-x-auto"
       style={{ maxHeight: `calc(100dvh - ${dock ? 240 : 90}px)` }}>
       {LAYERS.filter(([k]) => !(gas && k === 'heads')).map(([k, name]) => (
         <div key={k} className="shrink-0">
@@ -58,7 +58,7 @@ export function LayerChips() {
           </button>
           <AnimatePresence initial={false}>
             {layers[k] && k !== 'vectors' && k !== 'streamlines' && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={uiTransition()} className="overflow-hidden max-[899px]:hidden">
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={uiTransition()} className="overflow-hidden max-[999px]:hidden">
                 <div className="px-2.5 pb-1.5 pt-1.5"><LegendFor id={k} /></div>
               </motion.div>
             )}

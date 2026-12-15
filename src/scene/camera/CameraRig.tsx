@@ -1,3 +1,4 @@
+import { ROW_BELOW } from '@/design/layout';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CameraControls } from '@react-three/drei';
@@ -15,8 +16,8 @@ const JET_V = 2.8;
 /** Screen area left free by the floating panels, in px. */
 function safeRect(w: number, h: number) {
   const s = get();
-  const narrow = w < 900;
-  return { l: narrow ? 56 : 200, r: w >= 700 && s.sel ? 316 : narrow ? 24 : 120, t: narrow ? 150 : s.building || s.challenge ? 168 : 108, b: w < 700 ? 40 : s.dock ? 262 : 92 };
+  const narrow = w < ROW_BELOW;
+  return { l: narrow ? 56 : 200, r: w >= 700 && s.sel ? 316 : narrow ? 24 : 120, t: (narrow ? 60 : 0) + (s.building || s.challenge ? 168 : 108), b: w < 700 ? 40 : s.dock ? 262 : 92 };
 }
 
 export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vector3> }) {

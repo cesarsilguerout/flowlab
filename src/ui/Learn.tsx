@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { uiTransition } from '@/design/easing';
+import { ROW_BELOW } from '@/design/layout';
 import { cam, liveNow, loadPreset, resetLevels, setPlaying } from '@/scene/engine';
 import { answer, dismissQuestion } from '@/learn/predict';
 import { CHALLENGES, type Status } from '@/learn/challenges';
@@ -15,7 +16,7 @@ import { Icon } from './icons';
 export function LearnBar() {
   const predict = useStore((s) => s.predict), ch = useStore((s) => s.challenge), n = useStore((s) => s.probes.length);
   return (
-    <motion.div initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ ...uiTransition(), delay: 0.2 }} className="glass fixed right-4 top-4 z-30 flex items-center gap-0.5 p-1.5 max-[899px]:right-3 max-[899px]:top-3 max-[699px]:hidden">
+    <motion.div initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ ...uiTransition(), delay: 0.2 }} className="glass fixed right-4 top-4 z-30 flex items-center gap-0.5 p-1.5 max-[999px]:right-3 max-[999px]:top-3 max-[699px]:hidden">
       <button type="button" className="ctl !px-2.5" disabled={n >= 4} onClick={addPin} aria-label="Add a probe pin"><Icon name="plus" size={16} />Pin</button>
       <Toggle label="Predict mode" on={predict} onChange={(v) => { setS({ predict: v }); if (!v) dismissQuestion(); }}>Predict</Toggle>
       <Select label="Challenge" align="right" value={ch} options={[...CHALLENGES.map((c) => ({ id: c.id, label: c.name })), ...(ch ? [{ id: 'off', label: 'Stop challenge' }] : [])]} onChange={startChallenge} />
@@ -48,7 +49,7 @@ function ChallengeCard({ id }: { id: string }) {
   const col = st.state === 'win' ? 'var(--good)' : st.state === 'miss' ? 'var(--amber)' : 'var(--accent)';
   return (
     <motion.section initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={uiTransition()} aria-label="Challenge" aria-live="polite"
-      className="panel fixed left-1/2 top-[80px] z-20 flex w-[min(440px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 p-3" style={{ x: '-50%' }}>
+      className="panel fixed left-1/2 top-[80px] max-[999px]:top-[172px] z-20 flex w-[min(440px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 p-3" style={{ x: '-50%' }}>
       <svg width="42" height="42" viewBox="0 0 42 42" className="shrink-0 -rotate-90" aria-hidden="true">
         <circle cx="21" cy="21" r={R} fill="none" stroke="rgb(var(--tint) / 0.1)" strokeWidth="4" />
         <motion.circle cx="21" cy="21" r={R} fill="none" stroke={col} strokeWidth="4" strokeLinecap="round" strokeDasharray={len} initial={{ strokeDashoffset: len }} animate={{ strokeDashoffset: len * (1 - st.progress) }} transition={uiTransition()} />
@@ -130,7 +131,7 @@ export function Coach() {
     let seen = false;
     try { seen = !!localStorage.getItem('flowlab.coach'); } catch { /* storage blocked: show the marks */ }
     if (new URLSearchParams(location.search).has('nocoach')) seen = true;
-    const t = setTimeout(() => { if (!seen && innerWidth >= 900) setS({ coach: 0 }); }, 3800);
+    const t = setTimeout(() => { if (!seen && innerWidth >= ROW_BELOW) setS({ coach: 0 }); }, 3800);
     return () => clearTimeout(t);
   }, []);
   const end = () => { try { localStorage.setItem('flowlab.coach', '1'); } catch { /* fine */ } setS({ coach: -1 }); };
@@ -174,7 +175,7 @@ export function BuildBar() {
   return (
     <AnimatePresence>
       {on && (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={uiTransition()} className={`pointer-events-none fixed top-[112px] z-20 flex flex-col items-center gap-2 max-[899px]:inset-x-0 ${sel ? 'left-[186px] right-[312px]' : 'inset-x-0'}`}>
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={uiTransition()} className={`pointer-events-none fixed top-[112px] z-20 flex flex-col items-center gap-2 max-[999px]:inset-x-0 max-[999px]:top-[172px] ${sel ? 'left-[186px] right-[312px]' : 'inset-x-0'}`}>
           <div role="toolbar" aria-label="Build" className="glass scroll pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto p-1.5">
             {PARTS.map(([t, n, ic]) => <button key={t} type="button" aria-pressed={b.tool === t} className="ctl !px-2.5" onClick={() => setTool(t)}><Icon name={ic} size={18} /><span className={sel ? 'sr-only' : 'max-[1279px]:sr-only'}>{n}</span></button>)}
             <span className="mx-1 h-6 w-px shrink-0 bg-line" />

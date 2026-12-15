@@ -1,3 +1,4 @@
+import { ROW_BELOW } from '@/design/layout';
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
@@ -127,9 +128,9 @@ function Overlay() {
     camera.updateMatrixWorld();
     runOverlay(camera, size.width, size.height, dt);
     const s = get();
-    const narrow = size.width < 900;
+    const narrow = size.width < ROW_BELOW;
     const talk = (s.question ? 190 : s.toast ? 80 : 0);
-    layoutCards({ l: narrow ? 12 : 188, r: size.width - (s.sel && size.width >= 700 ? 312 : narrow ? 12 : 20), t: narrow ? 160 : s.building ? 190 : s.challenge ? 182 : 108, b: size.height - (size.width < 700 ? 16 : s.dock ? 240 : 84) - talk }, Math.min(dt, 0.05), s.layers.heads && !s.spec.gas, pipePoints(camera, size.width, size.height));
+    layoutCards({ l: narrow ? 12 : 188, r: size.width - (s.sel && size.width >= 700 ? 312 : narrow ? 12 : 20), t: (narrow ? 64 : 0) + (s.building ? 190 : s.challenge ? 182 : 108), b: size.height - (size.width < 700 ? 16 : s.dock ? 240 : 84) - talk }, Math.min(dt, 0.05), s.layers.heads && !s.spec.gas, pipePoints(camera, size.width, size.height));
   }, -1);
   return null;
 }

@@ -70,7 +70,7 @@ function Cell({ title, unit, legend, children, extra }: { title: string; unit?: 
     <div className="min-w-0 flex-1">
       <div className="flex h-7 items-center gap-2 pl-2 pr-1 text-[12px]">
         <span className="whitespace-nowrap text-ink">{title}</span>{unit && <span className="text-faint">{unit}</span>}
-        <span className="ml-auto flex gap-2.5 max-[899px]:hidden">{legend?.map((l) => <span key={l.n} className="flex items-center gap-1 whitespace-nowrap text-mute"><i className="h-[3px] w-3 rounded" style={{ background: l.c }} />{l.n}</span>)}</span>
+        <span className="ml-auto flex gap-2.5 max-[999px]:hidden">{legend?.map((l) => <span key={l.n} className="flex items-center gap-1 whitespace-nowrap text-mute"><i className="h-[3px] w-3 rounded" style={{ background: l.c }} />{l.n}</span>)}</span>
         {extra}
       </div>
       {children}

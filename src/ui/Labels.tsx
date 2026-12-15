@@ -1,4 +1,5 @@
 /** Small text that lives in the world: elevation ticks, hover names, head-line tags and state badges. */
+import { ROW_BELOW } from '@/design/layout';
 import { useRef, useState } from 'react';
 import { C, E, GAS_REGIMES, HD, N, PATM } from '@/solver/types';
 import { toDisp, unitOf } from '@/design/units';
@@ -32,7 +33,7 @@ function Ruler() {
     const els = root.current?.children;
     if (!els) return;
     const s = get(), st = stageNow(), on = new Set<number>();
-    const narrow = w < 900, b = h - (w < 700 ? 0 : s.dock ? 224 : 72);
+    const narrow = w < ROW_BELOW, b = h - (w < 700 ? 0 : s.dock ? 224 : 72);
     const R = st?.live.ready && st.live.age >= 1.5
       ? measureRuler(st, camera, w, h, { l: 0, r: w, t: 0, b }, { l: narrow ? 48 : 216, r: w - (s.sel && w >= 700 ? 350 : 48), t: 0, b })
       : null;

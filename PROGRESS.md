@@ -28,6 +28,7 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - `node qa/load.mjs`: first visit with automatic quality, coach marks, second visit.
 - `node qa/shoot.mjs --perf --theme light|dark`: screenshots and frame times.
 - `node qa/glass.mjs`: held knobs and pressed buttons, reduced transparency, more contrast, reduced motion, no blur, and label contrast with bright water behind the glass.
+- `node qa/widths.mjs`: no bar covers another from 700 to 1440 px wide, with mouse and touch, in a preset, a challenge and build mode.
 - `node qa/themes.mjs --theme light|dark`: layers, other fluids, cavitation, inspector, math, menu and build mode.
 
 ## Decisions
@@ -58,6 +59,7 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - Oil vapor pressure is an order-of-magnitude value.
 - The pump impeller is drawn at 1/12 of its real speed so the blades stay readable.
 - Performance was measured only on an Intel Iris Xe laptop. There the automatic tier settles on mid. Tier high averaged 18.5 to 21.8 ms there.
+- Below 1000 px wide (`src/design/layout.ts`) the layer panel becomes a row without its legends, and the Head chart hides its key. From 1000 to 1219 px the simulation bar sits beside the layer panel instead of centered.
 - Below 700 px wide the charts, pins menu and unit switch are hidden. The target sizes are desktop and tablet.
 
 ## Architecture
