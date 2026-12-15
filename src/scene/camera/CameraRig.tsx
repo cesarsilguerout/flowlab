@@ -72,7 +72,7 @@ export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vec
           const r = (n.kind === 'tank' ? Math.sqrt((n.area ?? 0.3) / Math.PI) : Math.sqrt(n.area ?? 0.3) / 2) * S;
           for (const [a, b] of [[r, r], [-r, r], [r, -r], [-r, -r]]) pts.push(new THREE.Vector3(p.x + a, p.y + (n.height ?? 1) * S, p.z + b));
         }
-        if (n.kind === 'plenum') pts.push(new THREE.Vector3(p.x - 2.2, p.y, p.z));
+        if (n.kind === 'plenum') for (const s of [1, -1]) pts.push(new THREE.Vector3(p.x - 2.4, p.y + s * 0.6 * (n.height ?? 0.16) * S, p.z));
         // Leave room for the jet.
         if (n.kind === 'outlet' && !live.spec.gas) pts.push(new THREE.Vector3(p.x + 0.35 * S ** 0.5 * 1.2, 0, p.z));
       });

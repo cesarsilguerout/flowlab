@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { C } from '@/solver/types';
 import { pShown } from '@/design/units';
@@ -38,7 +38,7 @@ function Spark({ id, color }: { id: string; color: string }) {
   return <canvas ref={ref} width={288} height={44} className="block h-[22px] w-full" aria-hidden="true" />;
 }
 
-function Card({ p }: { p: Probe }) {
+function Card({ p, compact }: { p: Probe; compact: boolean }) {
   const abs = useStore((s) => s.abs);
   const gas = useStore((s) => !!s.spec.gas);
   const math = useStore((s) => s.mathProbe === p.id);
@@ -60,9 +60,11 @@ function Card({ p }: { p: Probe }) {
           <R k={abs ? 'P abs' : 'P gauge'}><Num kind="pressure" get={() => pShown(at(C.P)(), abs)} className="text-[13px] text-ink" /></R>
           <R k="V"><Num kind="velocity" get={() => Math.abs(at(C.V)())} /></R>
           {gas ? <R k="Mach"><Num kind="mach" get={at(C.M)} /></R> : <R k="Total head"><Num kind="head" get={at(C.H)} /></R>}
+        </div>
+        <div className={`more grid ${compact ? 'is-compact' : ''}`}><div className="grid min-h-0 gap-[3px] overflow-hidden pt-[3px] text-[12px]">
           <R k="ρ"><Num kind="density" get={at(C.rho)} /></R>
           <R k="Re"><span className="flex items-baseline gap-1.5"><span ref={rg} className="text-[11px] text-mute" /><Num kind="re" get={at(C.Re)} /></span></R>
-        </div>
+        </div></div>
         <div className="mt-1"><Spark id={p.id} color={color} /></div>
       </motion.div>
     </div>
@@ -72,13 +74,15 @@ function Card({ p }: { p: Probe }) {
 export function ProbeCards() {
   const probes = useStore((s) => s.probes);
   const spec = useStore((s) => s.spec);
+  const [h, setH] = useState(innerHeight);
+  useEffect(() => { const f = () => setH(innerHeight); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
   const ok = probes.filter((p) => spec.edges.some((e) => e.id === p.edge));
   return (
     <div className="pointer-events-none fixed inset-0 z-10">
       <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
         {ok.map((p) => <path key={p.id} ref={(el) => bindLine(p.id, el)} fill="none" strokeWidth={1.2} strokeDasharray="2 4" strokeLinecap="round" style={{ opacity: 0, transition: 'opacity 200ms' }} />)}
       </svg>
-      <AnimatePresence>{ok.map((p) => <Card key={p.id} p={p} />)}</AnimatePresence>
+      <AnimatePresence>{ok.map((p) => <Card key={p.id} p={p} compact={h < 800 || ok.length > 2} />)}</AnimatePresence>
       <MathCard />
     </div>
   );

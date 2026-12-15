@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom, N8AO, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
-import { HD, PATM } from '@/solver/types';
+import { C, HD, PATM } from '@/solver/types';
 import { FLUIDS } from '@/solver/fluids';
 import { approach, prefersReduced, smooth } from '@/design/easing';
 import { get, setS, useStore } from '@/ui/store';
@@ -73,23 +73,35 @@ function StageView({ stage }: { stage: Stage }) {
 }
 const TMP = new THREE.Color();
 
-const pts: [number, number][] = Array.from({ length: 96 }, () => [-1e4, -1e4]);
+const pts: [number, number][] = Array.from({ length: 288 }, () => [-1e4, -1e4]);
 /** Screen positions spread evenly along the flow path. */
 function pipePoints(camera: THREE.Camera, w: number, h: number) {
   const st = stageNow(), path = get().preset.flowPath;
   let k = 0;
+  const put = (dy = 0) => {
+    if (k >= pts.length) return;
+    PP.project(camera);
+    pts[k][0] = ((PP.x + 1) / 2) * w; pts[k++][1] = ((1 - PP.y) / 2) * h + dy;
+  };
+  const heads = get().layers.heads && !get().spec.gas;
   if (st) for (const id of path) {
     const i = st.live.eIdx(id);
     if (i < 0) continue;
     const per = Math.max(2, Math.floor(96 / path.length));
-    for (let j = 0; j < per && k < 96; j++) {
-      PP.copy(st.live.posAt(i, (j + 0.5) / per));
-      PP.x += st.x;
-      PP.project(camera);
-      pts[k][0] = ((PP.x + 1) / 2) * w; pts[k++][1] = ((1 - PP.y) / 2) * h;
+    for (let j = 0; j < per; j++) {
+      const at = (j + 0.5) / per, l = st.live;
+      PP.copy(l.posAt(i, at)); PP.x += st.x; put();
+      if (heads) for (const c of [C.HGL, C.H]) {
+        const z = l.at(i, at, C.z);
+        PP.copy(l.posAt(i, at)); PP.x += st.x;
+        PP.y = (z + (l.at(i, at, c) - z) * l.view.headScale - l.view.origin[1]) * l.view.S;
+        put();
+      }
+      // The choking badge hangs below the throat.
+      if (l.spec.gas && Math.abs(at - 0.4) < 0.06) for (const off of [-60, -20, 20, 60]) { PP.copy(l.posAt(i, at)); PP.y -= l.rOf(l.at(i, at, C.D)); PP.x += st.x; put(34); if (k) pts[k - 1][0] += off; }
     }
   }
-  while (k < 96) { pts[k][0] = -1e4; pts[k++][1] = -1e4; }
+  while (k < pts.length) { pts[k][0] = -1e4; pts[k++][1] = -1e4; }
   return pts;
 }
 const PP = new THREE.Vector3();
@@ -102,7 +114,7 @@ function Overlay() {
     const s = get();
     const narrow = size.width < 900;
     const talk = (s.question ? 190 : s.toast ? 80 : 0);
-    layoutCards({ l: narrow ? 12 : 188, r: size.width - (narrow ? 12 : s.sel ? 312 : 20), t: narrow ? 120 : s.building ? 190 : s.challenge ? 182 : 108, b: size.height - (s.dock ? 240 : 84) - talk }, Math.min(dt, 0.05), s.layers.heads && !s.spec.gas, pipePoints(camera, size.width, size.height));
+    layoutCards({ l: narrow ? 12 : 188, r: size.width - (narrow ? 12 : s.mathProbe ? Math.min(592, size.width - 390) : s.sel ? 312 : 20), t: narrow ? 120 : s.building ? 190 : s.challenge ? 182 : 108, b: size.height - (s.dock ? 240 : 84) - talk }, Math.min(dt, 0.05), s.layers.heads && !s.spec.gas, pipePoints(camera, size.width, size.height));
   }, -1);
   return null;
 }

@@ -109,7 +109,7 @@ export function Vectors() {
     const on = uni.uLVec.value as number;
     im.visible = on > 0.005 && live.ready;
     if (!im.visible) return;
-    mat.opacity = on * 0.92 * (uni.uFade.value as number);
+    mat.opacity = on * 0.72 * (uni.uFade.value as number);
     g.forEach(({ e, s }, k) => {
       const v = live.at(e, s, C.V);
       const len = (0.06 + 0.82 * Math.min(1, Math.abs(v) / live.vMax)) * on * (Math.abs(v) > 0.002 ? 1 : 0);

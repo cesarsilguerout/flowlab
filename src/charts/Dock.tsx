@@ -105,7 +105,7 @@ function TimePlot({ tab }: { tab: 'level' | 'flow' | 'pins' }) {
     const end = x[x.length - 1];
     return { x, ys, y: span(tab === 'pins' ? lo : Math.min(0, lo), hi), xr: [Math.max(0, Math.min(x[0], end - 10)), Math.max(end, 10)] };
   };
-  if (!cols.length) return <div className="grid place-items-center text-[12px] text-faint" style={{ height: PH }}>{tab === 'pins' ? 'Add a pin to record it here.' : 'No tanks in this system.'}</div>;
+  if (!cols.length) return <div className="grid place-items-center text-[12px] text-faint" style={{ height: PH }}>{tab === 'pins' ? 'Add a pin to record it here.' : ''}</div>;
   return <Plot key={tab} label={`${TL[tab]} over time`} lines={cols.map((c) => ({ color: c.color }))} data={data} height={PH} />;
 }
 

@@ -30,13 +30,13 @@ function LegendFor({ id }: { id: LayerId }) {
     return (
       <>
         <Bar map="velocity" lo={<span className="num">0</span>} hi={<Num digits={1} kind="velocity" get={() => liveNow()?.vMax ?? NaN} />} />
-        <div className="mt-0.5 flex justify-between text-[11px]"><span className="text-mute">Visual speed</span><span className="num">{f < 0.02 ? f.toFixed(4) : f.toFixed(2)}×</span></div>
+        <div className="mt-0.5 flex justify-between text-[11px]"><span className="text-mute">Visual speed</span><span className="num">{f < 0.02 ? `${(f * 100).toFixed(2)} %` : `${f.toFixed(2)}×`}</span></div>
         <div className="-mb-2 -mt-3"><Range label="Visual speed, display only" log min={0.2} max={4} step={0.1} value={vs} onChange={(x) => setS({ visualSpeed: x })} /></div>
       </>
     );
   }
   if (id === 'density') return <div className="flex justify-between text-[11px]"><span className="text-mute">ρ max</span><Num kind="density" get={() => liveNow()?.rhoMax ?? NaN} digits={gas ? 2 : 0} /></div>;
-  if (id === 'gradients') return <div className="text-[11px] text-mute">dP/dx above, dV/dx below<br /><span className="text-amber">rising</span> · <span className="text-accent">falling</span></div>;
+  if (id === 'gradients') return <div className="text-[11px] text-mute">Top dP, bottom dV<br /><span className="text-amber">rising</span> · <span className="text-accent">falling</span></div>;
   if (id === 'heads') return <div className="text-[11px] text-mute"><span className="text-accent">HGL</span> <span className="text-amber">EGL</span> gap V²/2g{hs !== 1 && <><br />Drawn at ×{hs} height</>}</div>;
   return null;
 }

@@ -76,6 +76,11 @@ input[type='range'].rng:focus-visible { outline: none; }
 input[type='range'].rng:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--void), 0 0 0 5px var(--accent); }
 input[type='range'].rng:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--void), 0 0 0 5px var(--accent); }
 
+/* Pin cards fold to the essentials when space is tight and open under the pointer. */
+.more { grid-template-rows: 1fr; transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.more.is-compact { grid-template-rows: 0fr; }
+.panel:hover > .more, .panel:focus-within > .more { grid-template-rows: 1fr; }
+
 /* uPlot, styled to the system. */
 .uplot { font-family: inherit; }
 .uplot .u-legend { display: none; }

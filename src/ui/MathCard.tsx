@@ -47,7 +47,7 @@ function steps(id: string): string[] | null {
     `\\dfrac{V^2}{2g}=\\dfrac{(${q(V, 'velocity', u, 3)})^2}{2\\,(${g})}=${q(hv, 'head', u, 3)}`,
     `P=\\gamma\\Big(H-z-\\dfrac{V^2}{2g}\\Big)=${q(gam, 'gamma', u, 3)}\\,(${num(toDisp(H, 'head', u), 3)}-${num(toDisp(z, 'head', u), 3)}-${num(toDisp(hv, 'head', u), 3)})\\,${UTEX[unitOf('head', u)]}`,
     ...(u === 'US' ? [`P=${num(P / 47.88026, 1)}\\,\\tfrac{\\text{lbf}}{\\text{ft}^2}\\div 144\\,\\tfrac{\\text{in}^2}{\\text{ft}^2}`] : []),
-    `P=\\boxed{${q(P, 'pressure', u, 2)}\\ \\text{gauge}}${s.abs ? `\;=\;${q(P + PATM, 'pressure', u, 2)}\\ \\text{abs}` : ''}`,
+    `P=\\boxed{${q(P, 'pressure', u, 2)}\\ \\text{gauge}}${s.abs ? `\\;=\\;${q(P + PATM, 'pressure', u, 2)}\\ \\text{abs}` : ''}`,
   ];
 }
 

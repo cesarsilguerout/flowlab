@@ -26,6 +26,7 @@ export function layoutCards(b: Bounds, dt: number, below = false, avoid: [number
     if (s.line) s.line.style.opacity = show ? '0.75' : '0';
     if (!show) { s.cx = NaN; continue; }
     const w = el.offsetWidth, h = el.offsetHeight;
+    const held = !Number.isNaN(s.cx) && el.matches(':hover');
     const maxX = Math.max(b.l, b.r - w), maxY = Math.max(b.t, b.b - h);
     // Candidate spots around the pin; the first free one wins, above is preferred.
     const cand = [[-w / 2, -h - 74], [26, -h - 48], [-w - 26, -h - 48], [-w / 2, 64], [44, 34], [-w - 44, 34], [60, -h / 2], [-w - 60, -h / 2], [-w / 2, -h - 190], [-w * 1.2, -h - 150], [w * 0.2, -h - 150], [-w - 110, 40], [110, 40], [-w - 150, -h - 40], [150, -h - 40]];
@@ -42,8 +43,11 @@ export function layoutCards(b: Bounds, dt: number, below = false, avoid: [number
       for (const [ax, ay] of avoid) if (ax > tx - 6 && ax < tx + w + 6 && ay > ty - 8 && ay < ty + h + 8) c += 42;
       if (s.x > tx - 14 && s.x < tx + w + 14 && s.y > ty - 14 && s.y < ty + h + 14) c += 500;
       if (!Number.isNaN(s.cx)) c += Math.min(60, Math.hypot(tx - s.cx, ty - s.cy) * 0.12);
+      // Cards keep the left-to-right order of their pins, so leader lines do not cross.
+      for (const p of placed) if (tx < p.x - 4 && Math.abs(tx - p.x) > 8) c += 160;
       if (c < best.c) best = { x: tx, y: ty, c };
     });
+    if (held) best = { x: s.cx, y: Math.min(s.cy, maxY), c: 0 };
     const k = Number.isNaN(s.cx) ? 1 : 1 - Math.exp(-dt / 0.12);
     s.cx = Number.isNaN(s.cx) ? best.x : s.cx + (best.x - s.cx) * k;
     s.cy = Number.isNaN(s.cy) || k === 1 ? best.y : s.cy + (best.y - s.cy) * k;

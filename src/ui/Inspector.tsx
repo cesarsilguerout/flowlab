@@ -108,7 +108,7 @@ export function Inspector() {
     <AnimatePresence>
       {sel && part && (
         <motion.aside key="insp" aria-label={`${part.label} settings`} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }} transition={uiTransition()}
-          className="panel scroll fixed right-4 top-[72px] z-20 w-[280px] overflow-y-auto p-4 max-[899px]:left-3 max-[899px]:right-3 max-[899px]:top-auto max-[899px]:w-auto" style={{ maxHeight: `calc(100dvh - 72px - ${dock ? 240 : 84}px)`, bottom: typeof innerWidth !== 'undefined' && innerWidth < 900 ? 12 : undefined }}>
+          className="panel scroll fixed right-4 top-[72px] z-20 w-[280px] overflow-y-auto px-4 pt-4 max-[899px]:left-3 max-[899px]:right-3 max-[899px]:top-auto max-[899px]:w-auto" style={{ maxHeight: `calc(100dvh - 72px - ${dock ? 240 : 84}px)`, bottom: typeof innerWidth !== 'undefined' && innerWidth < 900 ? 12 : undefined }}>
           <div className="mb-3 flex items-center justify-between">
             <motion.h2 key={part.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="m-0 text-[15px] font-semibold">{part.label}</motion.h2>
             <div className="-mr-2 flex">
@@ -122,6 +122,7 @@ export function Inspector() {
             <div className="h-px bg-line" />
             <FluidBox />
           </motion.div>
+          <div className="pointer-events-none sticky bottom-0 -mx-4 h-5 rounded-b-panel bg-gradient-to-t from-[#0b1120] to-transparent" />
         </motion.aside>
       )}
     </AnimatePresence>
