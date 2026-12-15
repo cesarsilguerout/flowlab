@@ -15,7 +15,7 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - **M9 Release** production build, share image, README, final QA.
 - **Floor grid and ruler** the grid is hidden until a part is placed or dragged in build mode, or kept on with the toggle next to Fit all (remembered locally). The elevation ruler spans only the parts on screen.
 - **Light mode** follows the device until the switch next to Model is used (remembered locally; choosing the device's own setting follows it again). The scene has its own light, floor shadows, glass, water, particles and color scales.
-- **Liquid glass controls** clear glass on the control groups, with a lit edge and a press that swells. Slider and switch knobs turn into a lens while held. Number cards, charts and popups keep the calm `.panel`.
+- **Liquid glass controls** clear glass on the control groups, with a lit edge. Buttons have no outline: fill shows hover, press and selection, and a press swells. Slider and switch knobs turn into a lens while held. Number cards, charts and popups keep the calm `.panel`.
 
 ## Next
 - Look at the glass in real Safari and Firefox. It was only run in Chrome.

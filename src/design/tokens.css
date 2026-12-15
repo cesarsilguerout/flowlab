@@ -103,21 +103,22 @@ canvas { touch-action: none; }
 .ctl {
   min-height: var(--hit); border-radius: 12px; color: var(--mute);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
-  transition: background-color 180ms, color 180ms, box-shadow 180ms, scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1); white-space: nowrap;
+  transition: background-color 180ms, color 180ms, scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1); white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 .ctl:hover { background-color: rgb(var(--tint) / 0.06); color: var(--ink); }
+/* Buttons have no outline: fill alone shows hover, press and selection. One floating on its own keeps just its shadow. */
+.glass.ctl { box-shadow: var(--float); }
 /* Pressing swells. Shrinking would pull the edge out from under the pointer and lose the click. */
 .ctl:active { background-color: rgb(var(--tint) / 0.1); transition-duration: 90ms; }
-.ctl:active:not([role='option'], [role='switch']) { scale: 1.035; box-shadow: inset 1px 1px 0.5px var(--edge), inset -1px -1px 0.5px var(--edge-2); }
+.ctl:active:not([role='option'], [role='switch']) { scale: 1.035; }
 .ctl[aria-pressed='true'], .ctl[aria-checked='true'], .ctl[aria-selected='true'], .seg {
-  color: var(--ink); background-color: rgb(var(--accent-rgb) / 0.14);
-  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.26), inset 1px 1px 0.5px var(--edge-2);
+  color: var(--ink); background-color: rgb(var(--accent-rgb) / 0.2);
 }
 .seg { transition: inset 260ms cubic-bezier(0.3, 1.6, 0.5, 1); }
 [role='radio']:active > .seg { inset: -2px; }
 .ctl:disabled { opacity: 0.4; pointer-events: none; }
-.ctl-solid { background-color: var(--accent); color: var(--solid-ink); font-weight: 600; box-shadow: inset 1px 1px 0.5px rgba(255, 255, 255, 0.5); }
+.ctl-solid { background-color: var(--accent); color: var(--solid-ink); font-weight: 600; }
 .ctl-solid:hover, .ctl-solid:active { background-color: var(--solid-hover); color: var(--solid-ink); }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -212,6 +213,7 @@ canvas { touch-action: none; }
   :root:root { --mute: var(--ink); --faint: var(--ink); --line: rgb(var(--tint) / 0.55); --rim: rgb(var(--tint) / 0.55); --track: rgb(var(--tint) / 0.5); }
   .knob.knob.knob { box-shadow: 0 0 0 1.5px var(--void), 0 0 0 3px var(--ink); }
   .ctl[aria-pressed='true'], .ctl[aria-checked='true'], .ctl[aria-selected='true'], .seg { box-shadow: inset 0 0 0 2px var(--accent); }
+  .glass.ctl { box-shadow: 0 0 0 1px var(--rim); }
 }
 @media (forced-colors: active) {
   .rng-track, .knob { forced-color-adjust: none; background: ButtonText; }

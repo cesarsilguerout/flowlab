@@ -86,7 +86,7 @@ export function LearnLayer() {
                   const done = q.picked !== null, right = done && i === q.answer, wrong = done && i === q.picked && i !== q.answer;
                   return (
                     <motion.button key={o} type="button" disabled={done} onClick={() => answer(i)} className="ctl !opacity-100 border-0 bg-tint/[0.06] text-ink" animate={{ scale: right ? [1, 1.05, 1] : 1, opacity: done && !right && !wrong ? 0.4 : 1 }} transition={{ duration: 0.4 }}
-                      style={right ? { background: 'color-mix(in srgb, var(--good) 18%, transparent)', boxShadow: 'inset 0 0 0 1.5px var(--good)' } : wrong ? { background: 'color-mix(in srgb, var(--amber) 12%, transparent)', boxShadow: 'inset 0 0 0 1px var(--amber)' } : undefined}>
+                      style={right ? { background: 'color-mix(in srgb, var(--good) 26%, transparent)' } : wrong ? { background: 'color-mix(in srgb, var(--amber) 22%, transparent)' } : undefined}>
                       {right && <Icon name="check" size={16} />}{o}
                     </motion.button>
                   );
