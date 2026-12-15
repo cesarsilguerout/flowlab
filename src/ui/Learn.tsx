@@ -15,7 +15,7 @@ import { Icon } from './icons';
 export function LearnBar() {
   const predict = useStore((s) => s.predict), ch = useStore((s) => s.challenge), n = useStore((s) => s.probes.length);
   return (
-    <motion.div initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ ...uiTransition(), delay: 0.2 }} className="panel fixed right-4 top-4 z-30 flex items-center gap-0.5 p-1.5 max-[899px]:hidden">
+    <motion.div initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ ...uiTransition(), delay: 0.2 }} className="panel fixed right-4 top-4 z-30 flex items-center gap-0.5 p-1.5 max-[899px]:right-3 max-[899px]:top-3 max-[699px]:hidden">
       <button type="button" className="ctl !px-2.5" disabled={n >= 4} onClick={addPin} aria-label="Add a probe pin"><Icon name="plus" size={16} />Pin</button>
       <Toggle label="Predict mode" on={predict} onChange={(v) => { setS({ predict: v }); if (!v) dismissQuestion(); }}>Predict</Toggle>
       <Select label="Challenge" align="right" value={ch} options={[...CHALLENGES.map((c) => ({ id: c.id, label: c.name })), ...(ch ? [{ id: 'off', label: 'Stop challenge' }] : [])]} onChange={startChallenge} />
@@ -76,7 +76,7 @@ export function LearnLayer() {
   return (
     <>
       <AnimatePresence>{ch && <ChallengeCard key={ch} id={ch} />}</AnimatePresence>
-      <div className="pointer-events-none fixed inset-x-0 z-30 flex justify-center px-3 max-[899px]:!bottom-4" style={{ bottom }}>
+      <div className="pointer-events-none fixed inset-x-0 z-30 flex justify-center px-3 max-[699px]:!bottom-4" style={{ bottom }}>
         <AnimatePresence mode="wait">
           {q ? (
             <motion.section key="q" role="dialog" aria-label="Predict" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }} transition={uiTransition()} className="panel pointer-events-auto w-[min(480px,100%)] p-4" style={{ background: 'rgba(10,14,24,0.86)' }}>

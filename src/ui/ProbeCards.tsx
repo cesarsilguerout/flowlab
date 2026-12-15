@@ -77,12 +77,15 @@ export function ProbeCards() {
   const [h, setH] = useState(innerHeight);
   useEffect(() => { const f = () => setH(innerHeight); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
   const ok = probes.filter((p) => spec.edges.some((e) => e.id === p.edge));
+  // While the math is open, only the pin it explains keeps its card.
+  const math = useStore((s) => s.mathProbe);
+  const shown = math ? ok.filter((p) => p.id === math) : ok;
   return (
     <div className="pointer-events-none fixed inset-0 z-10">
       <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
-        {ok.map((p) => <path key={p.id} ref={(el) => bindLine(p.id, el)} fill="none" strokeWidth={1.2} strokeDasharray="2 4" strokeLinecap="round" style={{ opacity: 0, transition: 'opacity 200ms' }} />)}
+        {shown.map((p) => <path key={p.id} ref={(el) => bindLine(p.id, el)} fill="none" strokeWidth={1.2} strokeDasharray="2 4" strokeLinecap="round" style={{ opacity: 0, transition: 'opacity 200ms' }} />)}
       </svg>
-      <AnimatePresence>{ok.map((p) => <Card key={p.id} p={p} compact={h < 800 || ok.length > 2} />)}</AnimatePresence>
+      <AnimatePresence>{shown.map((p) => <Card key={p.id} p={p} compact={h < 800 || ok.length > 2} />)}</AnimatePresence>
       <MathCard />
     </div>
   );

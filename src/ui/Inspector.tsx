@@ -108,7 +108,7 @@ export function Inspector() {
     <AnimatePresence>
       {sel && part && (
         <motion.aside key="insp" aria-label={`${part.label} settings`} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }} transition={uiTransition()}
-          className="panel scroll fixed right-4 top-[72px] z-20 w-[280px] overflow-y-auto px-4 pt-4 max-[899px]:left-3 max-[899px]:right-3 max-[899px]:top-auto max-[899px]:w-auto" style={{ maxHeight: `calc(100dvh - 72px - ${dock ? 240 : 84}px)`, bottom: typeof innerWidth !== 'undefined' && innerWidth < 900 ? 12 : undefined }}>
+          className="panel scroll fixed right-4 top-[72px] max-[899px]:top-[160px] z-20 w-[280px] overflow-y-auto px-4 pt-4 max-[699px]:left-3 max-[699px]:right-3 max-[699px]:top-auto max-[699px]:w-auto" style={{ maxHeight: `calc(100dvh - ${innerWidth < 900 ? 160 : 72}px - ${dock ? 240 : 84}px)`, bottom: typeof innerWidth !== 'undefined' && innerWidth < 700 ? 12 : undefined }}>
           <div className="mb-3 flex items-center justify-between">
             <motion.h2 key={part.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="m-0 text-[15px] font-semibold">{part.label}</motion.h2>
             <div className="-mr-2 flex">

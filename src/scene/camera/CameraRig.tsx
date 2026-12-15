@@ -9,11 +9,14 @@ import { C } from '@/solver/types';
 
 interface Fly { t: number; dur: number; p0: THREE.Vector3; p1: THREE.Vector3; t0: THREE.Vector3; t1: THREE.Vector3; hop: number }
 
+/** Typical outlet speed, m/s. Only used to leave room for the jet when framing. */
+const JET_V = 2.8;
+
 /** Screen area left free by the floating panels, in px. */
 function safeRect(w: number, h: number) {
   const s = get();
   const narrow = w < 900;
-  return { l: narrow ? 24 : 200, r: narrow ? 24 : s.sel ? 316 : 120, t: narrow ? 150 : s.building || s.challenge ? 168 : 108, b: s.dock ? 262 : 92 };
+  return { l: narrow ? 24 : 200, r: w >= 700 && s.sel ? 316 : narrow ? 24 : 120, t: narrow ? 150 : s.building || s.challenge ? 168 : 108, b: w < 700 ? 40 : s.dock ? 262 : 92 };
 }
 
 export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vector3> }) {
@@ -74,7 +77,7 @@ export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vec
         }
         if (n.kind === 'plenum') for (const s of [1, -1]) pts.push(new THREE.Vector3(p.x - 2.4, p.y + s * 0.6 * (n.height ?? 0.16) * S, p.z));
         // Leave room for the jet.
-        if (n.kind === 'outlet' && !live.spec.gas) pts.push(new THREE.Vector3(p.x + 0.35 * S ** 0.5 * 1.2, 0, p.z));
+        if (n.kind === 'outlet' && !live.spec.gas) pts.push(new THREE.Vector3(p.x + JET_V * Math.sqrt((2 * n.p[1]) / 9.81) * S, 0, p.z));
       });
       if (!pts.length) pts.push(new THREE.Vector3(x - 3, 0, 0), new THREE.Vector3(x + 3, 2.5, 0));
       return pts;

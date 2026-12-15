@@ -56,6 +56,8 @@ export function Studio({ target }: { target: React.MutableRefObject<THREE.Vector
     grid.current?.position.set(t.x, 0.004, t.z);
     floor.current?.position.set(t.x, 0, t.z);
     lights.current?.position.set(t.x, 0, t.z);
+    // Fog thins as the camera backs off, so a tall screen does not sink the machines into the dark.
+    if (scene.fog instanceof THREE.FogExp2) scene.fog.density = 0.6 / Math.max(12, camera.position.distanceTo(t));
   });
   return (
     <>

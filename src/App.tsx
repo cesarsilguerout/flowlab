@@ -22,7 +22,7 @@ export function App() {
     const q = new URLSearchParams(location.search);
     const tier = q.get('tier') as Tier | null;
     const coarse = matchMedia('(pointer: coarse)').matches;
-    if (tier) setS({ tier, particles: tier === 'high' ? 20000 : tier === 'mid' ? 12000 : 5000 });
+    if (tier) setS({ tier, particles: tier === 'low' ? 5000 : 20000 });
     else if (coarse) setS({ tier: 'mid', particles: 12000 });
     const p = q.get('preset');
     loadPreset(PRESETS.some((x) => x.id === p) ? (p as PresetId) : 'drain');

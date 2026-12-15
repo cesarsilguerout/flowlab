@@ -152,4 +152,4 @@ export function select(sel: Sel | null) {
 }
 export { PRESETS, useStore };
 /** Used by qa/shoot.mjs to drive the app and read solver values. */
-(window as unknown as { __flow: unknown }).__flow = { select, edit, loadPreset, live: liveNow, store: get, cam };
+(window as unknown as { __flow: unknown }).__flow = { select, edit, loadPreset, live: liveNow, store: get, set: setS, cam };

@@ -66,7 +66,7 @@ function Cell({ title, unit, legend, children, extra }: { title: string; unit?: 
     <div className="min-w-0 flex-1">
       <div className="flex h-7 items-center gap-2 pl-2 pr-1 text-[12px]">
         <span className="whitespace-nowrap text-ink">{title}</span>{unit && <span className="text-faint">{unit}</span>}
-        <span className="ml-auto flex gap-2.5">{legend?.map((l) => <span key={l.n} className="flex items-center gap-1 whitespace-nowrap text-mute"><i className="h-[3px] w-3 rounded" style={{ background: l.c }} />{l.n}</span>)}</span>
+        <span className="ml-auto flex gap-2.5 max-[899px]:hidden">{legend?.map((l) => <span key={l.n} className="flex items-center gap-1 whitespace-nowrap text-mute"><i className="h-[3px] w-3 rounded" style={{ background: l.c }} />{l.n}</span>)}</span>
         {extra}
       </div>
       {children}
@@ -193,7 +193,7 @@ export function Dock() {
   const tab = tabs.includes(want) ? want : tabs[0];
   const L = (c: number) => ({ e, s }: { e: number; s: number }) => liveNow()!.at(e, s, c);
   return (
-    <div className="pointer-events-none fixed bottom-4 left-4 right-[172px] z-20 max-[899px]:hidden">
+    <div className="pointer-events-none fixed bottom-4 left-4 right-[172px] z-20 max-[699px]:hidden">
       <AnimatePresence initial={false} mode="popLayout">
         {open ? (
           <motion.section key="dock" aria-label="Charts" initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 60 }} transition={uiTransition()} className="panel pointer-events-auto relative flex h-[200px] gap-1 p-2 pt-1.5">
@@ -204,7 +204,7 @@ export function Dock() {
                 ? <PathPlot key="m" title="Mach" zero lines={[{ color: SERIES[1] }]} src={[{ kind: 'mach', get: L(C.M) }]} />
                 : <PathPlot key="h" title="Head" lines={[{ color: SERIES[0], name: 'HGL' }, { color: SERIES[1], name: 'EGL' }, { color: 'rgba(214,228,245,0.45)', name: 'z', dash: [4, 4] }]} src={[{ kind: 'head', get: L(C.HGL) }, { kind: 'head', get: L(C.H) }, { kind: 'head', get: L(C.z) }]} />}
             </> : <div className="grid flex-[3] place-items-center text-mute">Connect two parts to see the flow path here.</div>}
-            <div className="min-w-0 flex-[1.15]">
+            <div className="min-w-0 flex-[1.15] max-[899px]:flex-[2]">
               <div className="flex h-7 items-center pl-2">
                 <div role="tablist" aria-label="Time series" className="flex gap-0.5">
                   {tabs.map((t) => <button key={t} type="button" role="tab" aria-selected={t === tab} onClick={() => setWant(t)} className={`tiny relative h-7 rounded-md px-2 text-[12px] before:absolute before:-inset-y-[7px] before:inset-x-0 ${t === tab ? 'bg-accent/[0.14] text-ink' : 'text-mute hover:text-ink'}`}>{TL[t]}</button>)}

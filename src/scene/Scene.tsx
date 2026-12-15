@@ -114,7 +114,7 @@ function Overlay() {
     const s = get();
     const narrow = size.width < 900;
     const talk = (s.question ? 190 : s.toast ? 80 : 0);
-    layoutCards({ l: narrow ? 12 : 188, r: size.width - (narrow ? 12 : s.mathProbe ? Math.min(592, size.width - 390) : s.sel ? 312 : 20), t: narrow ? 120 : s.building ? 190 : s.challenge ? 182 : 108, b: size.height - (s.dock ? 240 : 84) - talk }, Math.min(dt, 0.05), s.layers.heads && !s.spec.gas, pipePoints(camera, size.width, size.height));
+    layoutCards({ l: narrow ? 12 : 188, r: size.width - (s.sel && size.width >= 700 ? 312 : narrow ? 12 : 20), t: narrow ? 160 : s.building ? 190 : s.challenge ? 182 : 108, b: size.height - (size.width < 700 ? 16 : s.dock ? 240 : 84) - talk }, Math.min(dt, 0.05), s.layers.heads && !s.spec.gas, pipePoints(camera, size.width, size.height));
   }, -1);
   return null;
 }
@@ -134,7 +134,7 @@ function Quality() {
     const s = get();
     const forced = new URLSearchParams(location.search).get('tier');
     if (!forced && ms > 19.5) {
-      if (s.tier === 'high') setS({ tier: 'mid', particles: 12000 });
+      if (s.tier === 'high') setS({ tier: 'mid', particles: 20000 });
       else if (s.tier === 'mid') setS({ tier: 'low', particles: 5000 });
       else if (gl.getPixelRatio() > 1) gl.setPixelRatio(1);
     }
