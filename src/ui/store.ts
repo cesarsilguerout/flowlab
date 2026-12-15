@@ -32,11 +32,19 @@ export interface State {
   /** Chart hover: distance fraction along the flow path, or null. */
   scrub: number | null;
   building: boolean;
+  /** Keep the floor grid on. Otherwise it shows only while a part is placed or moved. */
+  gridOn: boolean;
   set: (p: Partial<State>) => void;
 }
 
 const NO_LAYERS: Record<LayerId, boolean> = {
   pressure: false, velocity: false, vectors: false, density: false, gradients: false, heads: false, streamlines: false,
+};
+const GRID_KEY = 'flowlab.grid';
+const gridSaved = () => { try { return localStorage.getItem(GRID_KEY) === '1'; } catch { return false; } };
+export const setGrid = (gridOn: boolean) => {
+  try { localStorage.setItem(GRID_KEY, gridOn ? '1' : '0'); } catch { /* storage blocked: the choice lasts for this visit */ }
+  useStore.setState({ gridOn });
 };
 export const layersOf = (ids: LayerId[]) => ids.reduce((a, k) => ({ ...a, [k]: true }), { ...NO_LAYERS });
 
@@ -48,7 +56,7 @@ export const useStore = create<State>()((set) => ({
   layers: NO_LAYERS, sel: null, hover: null, units: 'SI', abs: false,
   probes: [], mathProbe: null, dock: true, tier: 'high', particles: 20000,
   ghost: null, predict: false, question: null, toast: null, challenge: null,
-  coach: -1, scrub: null, building: false,
+  coach: -1, scrub: null, building: false, gridOn: gridSaved(),
   set,
 }));
 export const get = () => useStore.getState();

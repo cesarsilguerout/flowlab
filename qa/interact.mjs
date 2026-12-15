@@ -21,7 +21,22 @@ const at = (e, s) => page.evaluate(([a, b]) => window.__flow.cam.screen(a, b), [
 const drag = async (x, y, pts) => { await page.mouse.move(x, y); await page.waitForTimeout(150); await page.mouse.down(); for (const [a, b] of pts) { await page.mouse.move(a, b, { steps: 6 }); await page.waitForTimeout(40); } await page.mouse.up(); await page.waitForTimeout(500); };
 const shot = (n) => page.screenshot({ path: `qa/out/i-${n}.png` });
 
+const grid = () => S('f.floorGrid.shown');
+const ruler = () => page.evaluate(() => [...document.querySelector('[data-ruler]').children].filter((e) => e.style.opacity === '1').map((e) => { const b = e.getBoundingClientRect(); return { z: parseFloat(e.textContent.slice(2)), x: b.x, r: b.right, y: b.y }; }).sort((a, b) => a.z - b.z));
+
 await open('preset=drain');
+await step('grid', async () => {
+  check('grid hidden by default', (await grid()) < 0.01);
+  const r = await ruler();
+  check('ruler covers the parts only', r.length >= 2 && r[0].z >= 0.3 && r.at(-1).z <= 1.82, JSON.stringify(r.map((t) => t.z)));
+  const b = page.getByRole('button', { name: 'Always show the floor grid' });
+  await b.click(); await page.waitForTimeout(1000);
+  check('toggle keeps the grid on', (await grid()) > 0.99); await shot('grid-on');
+  await page.reload(); await page.waitForTimeout(4500);
+  check('toggle is remembered', (await grid()) > 0.99 && (await b.getAttribute('aria-pressed')) === 'true');
+  await b.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(1200);
+  check('toggle hides it again, by keyboard', (await grid()) < 0.01); await shot('grid-off');
+});
 await step('handwheel', async () => {
   const [x, y] = await at('valve', 0.5), before = await S('s.spec.edges[1].opening');
   let hit = 0;
@@ -95,8 +110,9 @@ await step('build', async () => {
   const ta = await page.evaluate(() => window.__flow.cam.node('tank1')), ou = await page.evaluate(() => window.__flow.cam.node('outlet1'));
   const mx = (ta[0] + ou[0]) / 2, my = Math.max(ta[1], ou[1]);
   const n0 = await S('s.spec.nodes.length');
+  check('build: grid hidden until a part is in hand', (await grid()) < 0.01);
   const bar = page.getByRole('toolbar', { name: 'Build' });
-  await bar.getByRole('button', { name: 'Reservoir' }).click(); await page.waitForTimeout(300); await page.mouse.move(700, 500); await page.mouse.click(mx + 120, my + 60); await page.waitForTimeout(700);
+  await bar.getByRole('button', { name: 'Reservoir' }).click(); await page.waitForTimeout(300); await page.mouse.move(700, 500); await page.waitForTimeout(900); check('build: grid shows while placing', (await grid()) > 0.95); await shot('placing'); await page.mouse.click(mx + 120, my + 60); await page.waitForTimeout(700);
   check('place a part', (await S('s.spec.nodes.length')) === n0 + 1);
   await bar.getByRole('button', { name: 'Pump' }).click(); await page.waitForTimeout(300); await page.mouse.click(mx - 120, my + 70); await page.waitForTimeout(700);
   check('place a pump', (await S('s.spec.edges.length')) === 2, await S('s.spec.nodes.map(n=>n.id).join()'));
@@ -106,11 +122,21 @@ await step('build', async () => {
   const c1 = await node('reservoir1'), c2 = await port('pump1out');
   await page.mouse.click(...c2); await page.waitForTimeout(250); await page.mouse.click(...c1); await page.waitForTimeout(900);
   check('connect two ports', (await S('s.spec.edges.length')) === 3, JSON.stringify([c1, c2, await S('s.spec.edges.length')])); await shot('build');
+  check('build: grid fades out for Connect', (await grid()) < 0.02);
   const key = await page.evaluate(() => JSON.stringify(window.__flow.store().spec.nodes.map((n) => n.id)));
   await bar.getByRole('button', { name: 'Undo' }).click(); await page.waitForTimeout(500);
   check('undo', (await S('s.spec.edges.length')) === 2);
   await bar.getByRole('button', { name: 'Redo' }).click(); await page.waitForTimeout(500);
   check('redo', (await S('s.spec.edges.length')) === 3);
+  await bar.getByRole('button', { name: 'Move' }).click(); await page.waitForTimeout(400);
+  check('build: grid waits for the drag', (await grid()) < 0.02);
+  const spot = () => S("s.spec.nodes.find((n) => n.id === 'reservoir1').p.join()"), p0 = await spot(), g = await node('reservoir1');
+  await page.mouse.move(...g); await page.waitForTimeout(150); await page.mouse.down(); await page.mouse.move(g[0] + 90, g[1] + 20, { steps: 8 }); await page.waitForTimeout(900);
+  check('build: grid shows while moving', (await grid()) > 0.95); await shot('moving');
+  await page.mouse.up(); await page.waitForTimeout(1200);
+  check('build: part moved, grid gone', (await spot()) !== p0 && (await grid()) < 0.02, `${p0} -> ${await spot()}`);
+  await bar.getByRole('button', { name: 'Undo' }).click(); await page.waitForTimeout(500);
+  await bar.getByRole('button', { name: 'Move' }).click();
   const [dl] = await Promise.all([page.waitForEvent('download'), bar.getByRole('button', { name: 'Export JSON' }).click()]);
   check('export', dl.suggestedFilename() === 'flowlab-system.json');
   await page.reload(); await page.waitForTimeout(4500);

@@ -39,6 +39,7 @@ export function BuildTools() {
     ev.stopPropagation();
     if (tool === 'connect') { clickPort(id); return; }
     if (controls) controls.enabled = false;
+    useBuild.setState({ dragging: true });
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -live.nodePos[live.nIdx(id)].y);
     const ray = new THREE.Raycaster(), hit = new THREE.Vector3();
     const rect = gl.domElement.getBoundingClientRect();
@@ -53,6 +54,7 @@ export function BuildTools() {
     const up = () => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
       if (controls) controls.enabled = true;
+      useBuild.setState({ dragging: false });
       if (cur.current) cur.current.visible = false;
       if (at) moveTo(id, at[0], at[1]);
     };

@@ -1,9 +1,12 @@
-/** The studio: gradient void, soft reflective floor with a fading grid, rim lights, elevation reference. */
+/** The studio: gradient void, soft reflective floor, a grid that shows while building, rim lights, elevation reference. */
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei';
 import * as THREE from 'three';
-import { useStore } from '@/ui/store';
+import { get, useStore } from '@/ui/store';
+import { approach, prefersReduced } from '@/design/easing';
+import { SNAP, usesGrid } from '@/learn/build';
+import { floorGrid } from '../engine';
 
 const DOME_F = /* glsl */ `
 varying vec3 vD; uniform float uTime;
@@ -23,14 +26,14 @@ void main(){
 }`;
 
 const GRID_F = /* glsl */ `
-varying vec3 vW; uniform vec3 uC; uniform float uCell;
+varying vec3 vW; uniform vec3 uC; uniform float uCell, uShow;
 float line(vec2 p, float w){ vec2 g = abs(fract(p - 0.5) - 0.5) / fwidth(p); return 1.0 - min(min(g.x, g.y) / w, 1.0); }
 void main(){
   float d = length(vW.xz - uC.xz);
   float fade = exp(-pow(d / 8.5, 2.0));
   float g = line(vW.xz / uCell, 1.1) * 0.045 + line(vW.xz / (uCell * 5.0), 1.2) * 0.085;
   vec3 c = vec3(0.30, 0.55, 0.78);
-  gl_FragColor = vec4(c, g * fade + 0.022 * exp(-pow(d / 6.0, 2.0)));
+  gl_FragColor = vec4(c, g * fade * uShow + 0.022 * exp(-pow(d / 6.0, 2.0)));
 }`;
 const W_V = 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
 
@@ -43,12 +46,15 @@ export function Studio({ target }: { target: React.MutableRefObject<THREE.Vector
     side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { uTime: { value: 0 } }, fragmentShader: DOME_F,
     vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   }), []);
-  const gridM = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Vector3() }, uCell: { value: 1 } }, vertexShader: W_V, fragmentShader: GRID_F }), []);
-  // Grid cells are a round number of metres at the current scale.
-  const cell = S > 10 ? 0.05 * S : S > 4 ? 0.1 * S : S > 1 ? 0.2 * S : 1 * S;
+  const gridM = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Vector3() }, uCell: { value: 1 }, uShow: { value: 0 } }, vertexShader: W_V, fragmentShader: GRID_F }), []);
+  const building = useStore((s) => s.building);
+  // Grid cells are a round number of metres at the current scale. While building they match the snap, so parts land on the lines.
+  const cell = building ? SNAP * S : S > 10 ? 0.05 * S : S > 4 ? 0.1 * S : S > 1 ? 0.2 * S : 1 * S;
   useEffect(() => { gridM.uniforms.uCell.value = cell; }, [cell, gridM]);
   useEffect(() => { scene.fog = new THREE.FogExp2(new THREE.Color(0.0052, 0.0078, 0.016).getHex(), 0.05); return () => { scene.fog = null; }; }, [scene]);
-  useFrame(({ camera, clock }) => {
+  useFrame(({ camera, clock }, dt) => {
+    floorGrid.shown = approach(floorGrid.shown, get().gridOn || usesGrid() ? 1 : 0, prefersReduced() ? 0.03 : 0.14, Math.min(dt, 0.05));
+    gridM.uniforms.uShow.value = floorGrid.shown;
     domeM.uniforms.uTime.value = clock.elapsedTime;
     dome.current?.position.copy(camera.position);
     const t = target.current;

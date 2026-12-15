@@ -24,6 +24,9 @@ export const cam = {
   ready: false,
 };
 
+/** Current strength of the floor grid, 0..1. Written by the studio, read by QA scripts. */
+export const floorGrid = { shown: 0 };
+
 const worker = new Worker(new URL('../solver/solver.worker.ts', import.meta.url), { type: 'module' });
 const api = Comlink.wrap<SolverApi>(worker);
 
@@ -152,4 +155,4 @@ export function select(sel: Sel | null) {
 }
 export { PRESETS, useStore };
 /** Used by qa/shoot.mjs to drive the app and read solver values. */
-(window as unknown as { __flow: unknown }).__flow = { select, edit, loadPreset, live: liveNow, store: get, set: setS, cam };
+(window as unknown as { __flow: unknown }).__flow = { select, edit, loadPreset, live: liveNow, store: get, set: setS, cam, floorGrid };

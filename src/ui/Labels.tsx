@@ -4,10 +4,13 @@ import { C, E, GAS_REGIMES, HD, N, PATM } from '@/solver/types';
 import { toDisp, unitOf } from '@/design/units';
 import { clamp } from '@/design/easing';
 import { liveNow, stageNow } from '@/scene/engine';
-import { useAnchor } from '@/scene/overlay';
-import { useStore } from './store';
+import { useAnchor, useOverlayFrame } from '@/scene/overlay';
+import { measureRuler, RULER_MAX, rulerStep, rulerTicks } from '@/scene/ruler';
+import { get, useStore } from './store';
 import { useTick } from './Num';
-import type { Vector3 } from 'three';
+import { Vector3 } from 'three';
+
+const AT = new Vector3();
 
 function Tag({ at, children, className = '', dy = 0, dx = 0 }: { at: (o: Vector3) => boolean; children: React.ReactNode; className?: string; dy?: number; dx?: number }) {
   const el = useRef<HTMLDivElement>(null);
@@ -20,20 +23,49 @@ function Tag({ at, children, className = '', dy = 0, dx = 0 }: { at: (o: Vector3
   return <div ref={el} className={`absolute left-0 top-0 whitespace-nowrap opacity-0 transition-opacity duration-200 ${className}`}>{children}</div>;
 }
 
+/** Elevation ticks for the parts on screen. Written straight to the DOM, so moving the camera never re-renders React. */
 function Ruler() {
-  const u = useStore((s) => s.units), key = useStore((s) => s.stageKey), spec = useStore((s) => s.spec), S = useStore((s) => s.view.S);
-  const tops = spec.nodes.map((n) => n.p[1] + (n.height ?? 0)).concat(spec.edges.flatMap((e) => (e.via ?? []).map((v) => v[1])));
-  const top = Math.max(...tops, 0.1);
-  const raw = top / 4, p10 = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 5, 10].map((k) => k * p10).find((k) => k >= raw) ?? raw;
-  const ticks = Array.from({ length: Math.floor(top / step) + 1 }, (_, i) => i * step);
-  const x0 = Math.min(0, ...spec.nodes.map((n) => n.p[0] - (n.kind === 'reservoir' ? Math.sqrt(n.area ?? 0) / 2 : Math.sqrt((n.area ?? 0) / Math.PI)))) - 0.95 / S;
-  if (!spec.nodes.length) return null;
-  return <>{ticks.map((z) => (
-    <Tag key={`${key}-${z}`} at={(o) => { const st = stageNow(); if (!st || st.live.age < 1.5) return false; st.live.toScene([x0, z, 0], o); o.x += st.x; return true; }} className="num text-[11px] text-faint">
-      <span className="mr-1.5 inline-block h-px w-2.5 bg-current align-middle opacity-70" />{`z ${Number(toDisp(z, 'length', u).toFixed(step < 0.1 ? 2 : 1))} ${unitOf('length', u)}`}
-    </Tag>
-  ))}</>;
+  const u = useStore((s) => s.units);
+  const root = useRef<HTMLDivElement>(null);
+  const step = useRef({ v: 0, key: -1 });
+  useOverlayFrame((camera, w, h) => {
+    const els = root.current?.children;
+    if (!els) return;
+    const s = get(), st = stageNow(), on = new Set<number>();
+    const narrow = w < 900, b = h - (w < 700 ? 0 : s.dock ? 224 : 72);
+    const R = st?.live.ready && st.live.age >= 1.5
+      ? measureRuler(st, camera, w, h, { l: 0, r: w, t: 0, b }, { l: narrow ? 48 : 216, r: w - (s.sel && w >= 700 ? 350 : 48), t: 0, b })
+      : null;
+    if (st && R) {
+      if (step.current.key !== st.live.view.S) step.current = { v: 0, key: st.live.view.S };
+      const d = (step.current.v = rulerStep(R.hi - R.lo, R.pxPerM, step.current.v));
+      const digits = Math.max(d < 0.1 ? 2 : 1, u === 'SI' ? Math.ceil(-Math.log10(d) - 1e-9) : 0);
+      for (const z of rulerTicks(R.lo, R.hi, d)) {
+        // A height keeps its own element while the range slides, so labels fade in and out instead of jumping.
+        const i = ((Math.round(z / d) % RULER_MAX) + RULER_MAX) % RULER_MAX, e = els[i] as HTMLElement;
+        st.live.toScene([0, z, 0], AT);
+        AT.x = R.x + st.x;
+        AT.project(camera);
+        const y = ((1 - AT.y) / 2) * h;
+        // Keep clear of the header line at the top centre.
+        if (AT.z >= 1 || y < (Math.abs(AT.x) * w < 640 ? 108 : 8) || y > b - 8) continue;
+        on.add(i);
+        const text = `z ${Number(toDisp(z, 'length', u).toFixed(digits))} ${unitOf('length', u)}`, t = e.lastChild as HTMLElement;
+        if (t.textContent !== text) t.textContent = text;
+        e.style.transform = `translate3d(${(((AT.x + 1) / 2) * w).toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      }
+    }
+    for (let i = 0; i < els.length; i++) (els[i] as HTMLElement).style.opacity = on.has(i) ? '1' : '0';
+  });
+  return (
+    <div ref={root} data-ruler="">
+      {Array.from({ length: RULER_MAX }, (_, i) => (
+        <div key={i} className="num absolute left-0 top-0 whitespace-nowrap text-[11px] text-mute opacity-0 transition-opacity [text-shadow:0_0_3px_#07090f,0_0_6px_#07090f,0_0_10px_#07090f] duration-200">
+          <span className="mr-1.5 inline-block h-px w-2.5 bg-current align-middle opacity-70" /><span />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function Hover() {

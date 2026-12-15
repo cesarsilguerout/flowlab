@@ -13,6 +13,7 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - **M7 Nozzle and reach** supersonic nozzle, SI/US, reduced motion, tablet layout, 44 px targets, coach marks.
 - **M8 Build mode** snap grid, auto-routed pipes with elbow losses, undo/redo, local save, JSON export.
 - **M9 Release** production build, share image, README, final QA.
+- **Floor grid and ruler** the grid is hidden until a part is placed or dragged in build mode, or kept on with the toggle next to Fit all (remembered locally). The elevation ruler spans only the parts on screen.
 
 ## Next
 - Measure on a MacBook Air M4 (see Known limitations).
@@ -31,6 +32,8 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - One station atlas texture (a band per pipe), so all particles draw in one call.
 - Particles advance in the mass coordinate ∫ρA ds, so speed-up in a throat follows from continuity.
 - Glass is a custom Fresnel material. Real transmission hides transparent water behind it.
+- The floor grid uses the 0.25 m snap size while building, so parts land on its lines.
+- The ruler (`src/scene/ruler.ts`) is measured from the drawn parts once per display frame and stands left of them, inside the area free of panels.
 - Quality tiers: high (20,000 particles, mirror floor, SSAO), mid (20,000, neither), low (5,000).
 - Shader info logs are off in production only. N8AO, a third-party pass, logs a harmless X3595 driver note at tier high in development.
 - The siphon challenge asks for a 13.5 m ridge: it boils with default settings and is fixed by raising the lake.

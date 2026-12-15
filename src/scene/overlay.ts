@@ -5,6 +5,19 @@ import * as THREE from 'three';
 type Get = (out: THREE.Vector3) => boolean;
 type Put = (x: number, y: number, visible: boolean, dt: number) => void;
 const items = new Set<{ get: Get; put: Put }>();
+type Frame = (camera: THREE.Camera, w: number, h: number) => void;
+const frames = new Set<Frame>();
+
+/** For overlays that place several elements from one measurement. Runs once per display frame. */
+export function useOverlayFrame(f: Frame) {
+  const r = useRef(f);
+  r.current = f;
+  useEffect(() => {
+    const g: Frame = (c, w, h) => r.current(c, w, h);
+    frames.add(g);
+    return () => { frames.delete(g); };
+  }, []);
+}
 
 export function useAnchor(get: Get, put: Put) {
   const r = useRef({ get, put });
@@ -18,6 +31,7 @@ export function useAnchor(get: Get, put: Put) {
 }
 const v = new THREE.Vector3();
 export function runOverlay(camera: THREE.Camera, w: number, h: number, dt: number) {
+  for (const f of frames) f(camera, w, h);
   for (const it of items) {
     const ok = it.get(v);
     if (!ok) { it.put(0, 0, false, dt); continue; }

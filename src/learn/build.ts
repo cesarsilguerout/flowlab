@@ -8,8 +8,13 @@ import { MAXE } from '@/scene/live';
 import { get, setS } from '@/ui/store';
 
 export type Tool = 'tank' | 'reservoir' | 'outlet' | 'junction' | 'valve' | 'pump' | 'connect' | 'move' | null;
-interface B { tool: Tool; from: string | null; past: NetSpec[]; future: NetSpec[]; note: string }
-export const useBuild = create<B>()(() => ({ tool: null, from: null, past: [], future: [], note: '' }));
+interface B { tool: Tool; dragging: boolean; from: string | null; past: NetSpec[]; future: NetSpec[]; note: string }
+export const useBuild = create<B>()(() => ({ tool: null, dragging: false, from: null, past: [], future: [], note: '' }));
+/** True while a part is being placed or dragged: the moments the floor grid is useful. */
+export const usesGrid = () => {
+  const { tool, dragging } = useBuild.getState();
+  return get().building && (dragging || (!!tool && tool !== 'connect' && tool !== 'move'));
+};
 const KEY = 'flowlab.build.v1';
 export const SNAP = 0.25;
 const ELBOW_K = 0.3;
@@ -92,7 +97,7 @@ export function enterBuild() {
     fluids: ['water', 'seawater', 'glycol', 'oil', 'glycerin', 'mercury'], layers: ['pressure', 'velocity'],
     ranges: { D: [0.015, 0.1], L: [0.2, 20], 'elev': [0.25, 2.5] },
   };
-  useBuild.setState({ tool: null, from: null, past: [], future: [], note: '' });
+  useBuild.setState({ tool: null, dragging: false, from: null, past: [], future: [], note: '' });
   loadAs(p, spec);
 }
 function apply(next: NetSpec, record = true) {
