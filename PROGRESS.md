@@ -43,6 +43,8 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - Quality tiers: high (20,000 particles, mirror floor, SSAO), mid (20,000, neither), low (5,000).
 - Dark adds light in a black room (ACES, bloom). Light is tinted glass and ink on paper (neutral tone mapping, no bloom, normal blending, one shadow-casting light). The `day` uniform in `src/design/theme.ts` picks the branch, so switching never rebuilds the simulation.
 - Glass follows Apple's guidance adapted to the web: only the control layer gets it (`.glass`), never glass on glass, with concentric corners. Solid panels replace it for reduced transparency and more contrast.
+- The glass hides little (a thin tint and a 7px blur), so labels on it use their own stronger ink, `--glass-mute`.
+- Buttons and their groups have squircle corners through `corner-shape`, with radii in `--r-*` in `tokens.css`. Browsers without it get slightly smaller round corners.
 - The knob's view of its track (`.lens` in `tokens.css`) is drawn larger and bent with CSS, not with a displacement filter. It works the same in every browser and costs nothing per frame.
 - The slider is still a native range input. It is see-through and sits over the drawn track and knob.
 - Dark glass dims what is behind it. Without that, labels over bright water fell to 3:1; now the lowest measured is above 4.5:1 in both themes.

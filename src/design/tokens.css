@@ -15,6 +15,8 @@
   --glass: rgba(255, 255, 255, 0.04);
   --line: rgba(255, 255, 255, 0.08);
   --hit: 40px;
+  /* Corners: button, the group around it (button + 6px padding), segment (button - 3px), small tab. */
+  --r-ctl: 14px; --r-group: 20px; --r-seg: 11px; --r-tab: 8px;
   /* Channel triplets, so a colour can be used at any strength. */
   --accent-rgb: 94 225 255;
   --tint: 255 255 255;
@@ -29,8 +31,9 @@
   /* Glow behind text that floats on the scene. */
   --halo: #07090f;
   /* Clear glass, for controls only: tint, sheen, lit edge (top left), far edge, rim, shadow. */
-  --clear: rgba(14, 20, 34, 0.48);
-  --sheen: rgba(255, 255, 255, 0.11);
+  --clear: rgba(14, 20, 34, 0.26);
+  --sheen: rgba(255, 255, 255, 0.07);
+  --glass-mute: rgba(226, 237, 250, 0.88);
   --edge: rgba(255, 255, 255, 0.42);
   --edge-2: rgba(255, 255, 255, 0.2);
   --rim: rgba(255, 255, 255, 0.07);
@@ -63,8 +66,9 @@
   --solid-ink: #ffffff;
   --solid-hover: #066182;
   --halo: #eef3f8;
-  --clear: rgba(255, 255, 255, 0.44);
-  --sheen: rgba(255, 255, 255, 0.6);
+  --clear: rgba(255, 255, 255, 0.2);
+  --sheen: rgba(255, 255, 255, 0.26);
+  --glass-mute: rgba(18, 32, 47, 0.94);
   --edge: #ffffff;
   --edge-2: rgba(255, 255, 255, 0.8);
   --rim: rgba(22, 48, 78, 0.13);
@@ -91,20 +95,26 @@ canvas { touch-action: none; }
   -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2);
 }
 /* Clear glass, for groups of controls. Inset shadows draw the edge, so it also holds still on groups that scroll.
-   The 18px corner is concentric with the 12px buttons inside 6px of padding. */
+   Labels on it use a stronger ink, because the glass itself hides little of the scene. */
 .glass {
+  --mute: var(--glass-mute);
   background: linear-gradient(180deg, var(--sheen), transparent 55%), var(--clear);
-  border-radius: 18px;
+  border-radius: var(--r-group);
   box-shadow: inset 1px 1px 0.5px var(--edge), inset -1px -1px 0.5px var(--edge-2), 0 0 0 1px var(--rim), var(--float);
   /* Dimmed in the dark, so labels stay readable over bright water. Written out: older Safari may not take variables here. */
-  -webkit-backdrop-filter: blur(14px) saturate(1.5) brightness(0.58); backdrop-filter: blur(14px) saturate(1.5) brightness(0.58);
+  -webkit-backdrop-filter: blur(7px) saturate(1.5) brightness(0.58); backdrop-filter: blur(7px) saturate(1.5) brightness(0.58);
 }
-:root[data-theme='light'] .glass { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+:root[data-theme='light'] .glass { -webkit-backdrop-filter: blur(7px) saturate(1.5); backdrop-filter: blur(7px) saturate(1.5); }
 .ctl {
-  min-height: var(--hit); border-radius: 12px; color: var(--mute);
+  min-height: var(--hit); border-radius: var(--r-ctl); color: var(--mute);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
   transition: background-color 180ms, color 180ms, scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1); white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
+}
+/* Squircle corners. They cut less off than a circle of the same radius, so the radii grow to match; other browsers keep round ones. */
+@supports (corner-shape: superellipse(1.4)) {
+  :root { --r-ctl: 18px; --r-group: 24px; --r-seg: 15px; --r-tab: 11px; }
+  .ctl, .glass, .rounded-ctl, .rounded-seg, .rounded-tab { corner-shape: superellipse(1.4); }
 }
 .ctl:hover { background-color: rgb(var(--tint) / 0.06); color: var(--ink); }
 /* Buttons have no outline: fill alone shows hover, press and selection. One floating on its own keeps just its shadow. */
@@ -124,6 +134,7 @@ canvas { touch-action: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .num { font-family: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; word-spacing: 0.14em; }
 .unit { font-size: 0.8em; opacity: 0.6; margin-left: 0.3em; font-family: 'Work Sans Variable', 'Work Sans', sans-serif; }
+.glass .unit { opacity: 0.8; }
 
 /* Knobs of sliders and switches. At rest a solid bead; while held it swells into a lens. `.lens` is the track as seen
    through it: drawn larger and bent toward the rim, so no browser needs a backdrop filter for it. */
@@ -210,7 +221,7 @@ canvas { touch-action: none; }
   .rng[data-held] { --gap: 8px; }
 }
 @media (prefers-contrast: more) {
-  :root:root { --mute: var(--ink); --faint: var(--ink); --line: rgb(var(--tint) / 0.55); --rim: rgb(var(--tint) / 0.55); --track: rgb(var(--tint) / 0.5); }
+  :root:root { --mute: var(--ink); --glass-mute: var(--ink); --faint: var(--ink); --line: rgb(var(--tint) / 0.55); --rim: rgb(var(--tint) / 0.55); --track: rgb(var(--tint) / 0.5); }
   .knob.knob.knob { box-shadow: 0 0 0 1.5px var(--void), 0 0 0 3px var(--ink); }
   .ctl[aria-pressed='true'], .ctl[aria-checked='true'], .ctl[aria-selected='true'], .seg { box-shadow: inset 0 0 0 2px var(--accent); }
   .glass.ctl { box-shadow: 0 0 0 1px var(--rim); }

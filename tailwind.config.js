@@ -8,7 +8,7 @@ export default {
         accent: 'rgb(var(--accent-rgb) / <alpha-value>)', tint: 'rgb(var(--tint) / <alpha-value>)', pop: 'rgb(var(--pop) / <alpha-value>)', line: 'var(--line)', glass: 'var(--glass)',
         warn: 'var(--warn)', good: 'var(--good)', amber: 'var(--amber)',
       },
-      borderRadius: { panel: '16px', ctl: '12px' },
+      borderRadius: { panel: '16px', ctl: 'var(--r-ctl)', seg: 'var(--r-seg)', tab: 'var(--r-tab)' },
       fontFamily: {
         sans: ['"Work Sans Variable"', '"Work Sans"', 'system-ui', 'sans-serif'],
       },

@@ -88,8 +88,8 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
     <div role="radiogroup" aria-label={label} className="relative flex rounded-ctl bg-tint/[0.04] p-[3px]">
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={o.id === value} onClick={() => onChange(o.id)}
-          className={`relative flex-1 whitespace-nowrap rounded-[9px] px-2.5 transition-colors ${size === 'sm' ? 'text-[12px]' : ''} ${o.id === value ? 'text-ink' : 'text-mute hover:text-ink'}`} style={{ minHeight: 'calc(var(--hit) - 6px)' }}>
-          {o.id === value && <motion.span layoutId={id} transition={uiTransition()} className="absolute inset-0 rounded-[9px] seg" />}
+          className={`relative flex-1 whitespace-nowrap rounded-seg px-2.5 transition-colors ${size === 'sm' ? 'text-[12px]' : ''} ${o.id === value ? 'text-ink' : 'text-mute hover:text-ink'}`} style={{ minHeight: 'calc(var(--hit) - 6px)' }}>
+          {o.id === value && <motion.span layoutId={id} transition={uiTransition()} className="absolute inset-0 rounded-seg seg" />}
           <span className="relative">{o.label}</span>
         </button>
       ))}
