@@ -50,7 +50,7 @@ function ChallengeCard({ id }: { id: string }) {
     <motion.section initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={uiTransition()} aria-label="Challenge" aria-live="polite"
       className="panel fixed left-1/2 top-[80px] z-20 flex w-[min(440px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 p-3" style={{ x: '-50%' }}>
       <svg width="42" height="42" viewBox="0 0 42 42" className="shrink-0 -rotate-90" aria-hidden="true">
-        <circle cx="21" cy="21" r={R} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="4" />
+        <circle cx="21" cy="21" r={R} fill="none" stroke="rgb(var(--tint) / 0.1)" strokeWidth="4" />
         <motion.circle cx="21" cy="21" r={R} fill="none" stroke={col} strokeWidth="4" strokeLinecap="round" strokeDasharray={len} initial={{ strokeDashoffset: len }} animate={{ strokeDashoffset: len * (1 - st.progress) }} transition={uiTransition()} />
       </svg>
       <div className="min-w-0 flex-1"><div className="text-ink">{c.goal}</div><div className="num text-[12px]" style={{ color: st.state === 'run' ? 'var(--mute)' : col }}>{st.state === 'win' ? `Done. ${st.line}` : st.line || ' '}</div></div>
@@ -79,14 +79,14 @@ export function LearnLayer() {
       <div className="pointer-events-none fixed inset-x-0 z-30 flex justify-center px-3 max-[699px]:!bottom-4" style={{ bottom }}>
         <AnimatePresence mode="wait">
           {q ? (
-            <motion.section key="q" role="dialog" aria-label="Predict" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }} transition={uiTransition()} className="panel pointer-events-auto w-[min(480px,100%)] p-4" style={{ background: 'rgba(10,14,24,0.86)' }}>
+            <motion.section key="q" role="dialog" aria-label="Predict" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }} transition={uiTransition()} className="panel pointer-events-auto w-[min(480px,100%)] p-4" style={{ background: 'rgb(var(--pop) / 0.86)' }}>
               <p className="m-0 mb-3 text-[14px] text-ink">{q.ask}</p>
               <div className="grid grid-cols-3 gap-2">
                 {q.options.map((o, i) => {
                   const done = q.picked !== null, right = done && i === q.answer, wrong = done && i === q.picked && i !== q.answer;
                   return (
-                    <motion.button key={o} type="button" disabled={done} onClick={() => answer(i)} className="ctl !opacity-100 border-0 bg-white/[0.06] text-ink" animate={{ scale: right ? [1, 1.05, 1] : 1, opacity: done && !right && !wrong ? 0.4 : 1 }} transition={{ duration: 0.4 }}
-                      style={right ? { background: 'rgba(125,240,184,0.18)', boxShadow: 'inset 0 0 0 1.5px var(--good)' } : wrong ? { background: 'rgba(255,192,105,0.12)', boxShadow: 'inset 0 0 0 1px var(--amber)' } : undefined}>
+                    <motion.button key={o} type="button" disabled={done} onClick={() => answer(i)} className="ctl !opacity-100 border-0 bg-tint/[0.06] text-ink" animate={{ scale: right ? [1, 1.05, 1] : 1, opacity: done && !right && !wrong ? 0.4 : 1 }} transition={{ duration: 0.4 }}
+                      style={right ? { background: 'color-mix(in srgb, var(--good) 18%, transparent)', boxShadow: 'inset 0 0 0 1.5px var(--good)' } : wrong ? { background: 'color-mix(in srgb, var(--amber) 12%, transparent)', boxShadow: 'inset 0 0 0 1px var(--amber)' } : undefined}>
                       {right && <Icon name="check" size={16} />}{o}
                     </motion.button>
                   );
@@ -102,7 +102,7 @@ export function LearnLayer() {
               </AnimatePresence>
             </motion.section>
           ) : toast && !math ? (
-            <motion.section key={toast.key} role="status" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }} transition={uiTransition()} className="panel pointer-events-auto flex w-[min(520px,100%)] items-center gap-2 py-2 pl-4 pr-2" style={{ background: 'rgba(10,14,24,0.8)' }}>
+            <motion.section key={toast.key} role="status" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }} transition={uiTransition()} className="panel pointer-events-auto flex w-[min(520px,100%)] items-center gap-2 py-2 pl-4 pr-2" style={{ background: 'rgb(var(--pop) / 0.8)' }}>
               <p className="m-0 flex-1 text-ink">{toast.text}</p>
               <button type="button" className="ctl ctl-solid" onClick={() => {
                 if (toast.layer) setS({ layers: { ...get().layers, [toast.layer]: true } });
@@ -139,10 +139,10 @@ export function Coach() {
     <AnimatePresence mode="wait">
       {st && (
         <div key={i} className="fixed z-40" style={st.style}>
-          <motion.div role="dialog" aria-label={`Tip ${i + 1} of 4`} initial={{ opacity: 0, scale: 0.94, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={uiTransition()} className="panel w-[300px] p-4" style={{ background: 'rgba(10,14,24,0.9)', boxShadow: 'inset 0 0 0 1px rgba(94,225,255,0.35), 0 18px 48px rgba(0,0,0,.45)' }}>
+          <motion.div role="dialog" aria-label={`Tip ${i + 1} of 4`} initial={{ opacity: 0, scale: 0.94, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={uiTransition()} className="panel w-[300px] p-4" style={{ background: 'rgb(var(--pop) / 0.9)', boxShadow: 'inset 0 0 0 1px rgb(var(--accent-rgb) / 0.35), var(--lift)' }}>
             <p className="m-0 mb-3 text-[14px]">{st.text}</p>
             <div className="flex items-center gap-1">
-              <span className="flex gap-1.5">{STEPS.map((_, k) => <i key={k} className="h-1.5 w-1.5 rounded-full" style={{ background: k === i ? 'var(--accent)' : 'rgba(255,255,255,.2)' }} />)}</span>
+              <span className="flex gap-1.5">{STEPS.map((_, k) => <i key={k} className="h-1.5 w-1.5 rounded-full" style={{ background: k === i ? 'var(--accent)' : 'rgb(var(--tint) / 0.2)' }} />)}</span>
               <button type="button" className="ctl ml-auto" onClick={end}>Skip</button>
               <button type="button" autoFocus className="ctl ctl-solid" onClick={() => (i === 3 ? end() : setS({ coach: i + 1 }))}>{i === 3 ? 'Start' : 'Next'}</button>
             </div>
@@ -186,7 +186,7 @@ export function BuildBar() {
             <button type="button" className="ctl !px-[10px]" aria-label="Clear all" onClick={clearAll}><Icon name="trash" size={18} /></button>
             <button type="button" className="ctl !px-[10px]" aria-label="Export JSON" onClick={exportJson}><Icon name="save" size={18} /></button>
           </div>
-          <span role="status" className="min-h-[20px] text-mute [text-shadow:0_1px_8px_#07090f]">{status}</span>
+          <span role="status" className="min-h-[20px] text-mute [text-shadow:0_1px_8px_var(--halo)]">{status}</span>
         </motion.div>
       )}
     </AnimatePresence>

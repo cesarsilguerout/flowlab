@@ -1,10 +1,17 @@
+/**
+ * Every look has two versions, chosen by uDay (0 dark, 1 light). The dark one adds light to a black room.
+ * The light one works like ink and tinted glass on paper: edges darken, high values deepen, nothing glows.
+ */
 export const COMMON = /* glsl */ `
+uniform float uDay;
 uniform sampler2D uSt;
 uniform sampler2D uPath;
 uniform sampler2D uMap;
 uniform float uTime, uPMin, uPMax, uVMax, uRhoMax, uPvap, uFade;
 uniform float uLP, uLV, uLVec, uLD, uLG, uLH, uLS;
 uniform vec3 uTint;
+/** The liquid in a thin layer against white: lighter, with its hue kept. */
+vec3 pale(){ return mix(pow(uTint, vec3(0.55)), vec3(1.0), 0.22); }
 vec4 stn(float e, float r, float s){
   float x = clamp(s, 0.0, 1.0) * 63.0; float k = min(62.0, floor(x));
   ivec2 p = ivec2(int(k), int(e * 4.0 + r + 0.5));
@@ -54,17 +61,23 @@ void main(){
   vec3 press = cmap(0.0, t) * (0.95 + 0.35 * t) * (0.72 + 0.4 * face);
   float dens = clamp(rho / uRhoMax, 0.0, 1.0);
   vec3 densC = mix(vec3(0.05, 0.08, 0.14), uTint * 1.15, dens) * (0.5 + 0.5 * face);
+  if (uDay > 0.5) {
+    plain = mix(uTint * 0.42, mix(uTint, pale(), 0.55), face);
+    press = cmap(0.0, t) * (0.84 + 0.24 * face);
+    densC = mix(vec3(0.86, 0.9, 0.94), uTint * 0.55, dens) * (0.7 + 0.32 * face);
+  }
   vec3 col = mix(plain, densC, uLD);
-  col = mix(col, press, uLP * (1.0 - 0.35 * uLD));
-  float alpha = mix(0.42, 0.9, max(uLP, uLD * dens));
+  // By day both layers together keep the pressure hue and let thin gas fade toward the paper.
+  col = mix(col, uDay > 0.5 ? mix(press, vec3(0.9, 0.93, 0.96), 0.4 * uLD * (1.0 - dens)) : press, uLP * (1.0 - 0.35 * uLD * (1.0 - uDay)));
+  float alpha = mix(mix(0.42, 0.62, uDay), 0.9, max(uLP, uLD * dens)) + 0.07 * uDay * uLP;
   alpha = mix(alpha, alpha * 0.6, uLV * 0.7 * (1.0 - uLP));
-  col *= 1.0 - 0.45 * uLVec;
+  col = mix(col * (1.0 - 0.45 * uLVec), mix(col, vec3(0.9, 0.94, 0.97), 0.4 * uLVec), uDay);
   float tip = smoothstep(0.05, 0.0, uDraw - vS) * step(uDraw, 0.999);
-  col += vec3(0.37, 0.88, 1.0) * tip * 1.6;
+  col = mix(col + vec3(0.37, 0.88, 1.0) * tip * 1.6, mix(col, vec3(0.0, 0.2, 0.36), tip), uDay);
   if (a.z < uPvap) {
     float pulse = 0.5 + 0.5 * sin(uTime * 5.0);
     float foam = noise(vec2(vS * 160.0 - uTime * 5.0, atan(vN.y, vN.x) * 4.0));
-    col = mix(col, vec3(1.0, 0.16, 0.66) * (0.8 + 0.6 * pulse), 0.55 + 0.3 * foam);
+    col = mix(col, mix(vec3(1.0, 0.16, 0.66) * (0.8 + 0.6 * pulse), mix(vec3(0.62, 0.02, 0.3), vec3(0.95, 0.5, 0.76), 0.2 * pulse + 0.35 * foam), uDay), 0.55 + 0.3 * foam);
   }
   alpha *= (1.0 - uDry) * uFade;
   if (alpha < 0.004) discard;
@@ -87,6 +100,13 @@ void main(){
   float pulse = 0.65 + 0.35 * sin(uTime * 5.0);
   col += vec3(1.0, 0.18, 0.68) * cav * pulse * 1.3;
   a += cav * pulse * (0.16 + rim * 0.4);
+  if (uDay > 0.5) {
+    // Blended normally here, so colour and strength are separate.
+    a = clamp(rim * (uHover * 0.6 + uSel * 1.1) + ring * 0.6, 0.0, 0.9);
+    float c = cav * pulse * (0.12 + rim * 0.6);
+    col = mix(vec3(0.0, 0.2, 0.36), vec3(0.62, 0.02, 0.3), c / max(a + c, 1e-3));
+    a = min(a + c, 0.9);
+  }
   a *= uFade;
   if (a < 0.004) discard;
   gl_FragColor = vec4(col, a);
@@ -124,12 +144,14 @@ void main(){
   mv.xy += dir * corner.x * l + vec2(-dir.y, dir.x) * corner.y * w;
   mv.z += 0.004;
   vUv = corner;
-  vC = cmap(1.0, 0.1 + 0.9 * q) * (0.8 + 0.9 * q);
+  vC = cmap(1.0, 0.1 + 0.9 * q) * mix(0.8 + 0.9 * q, 1.0, uDay);
   float moving = smoothstep(0.0, 0.01, q);
   vA = (0.4 + 0.5 * q) * mix(0.35, 1.0, moving) * uFade * uReveal * uDen * (0.35 + 1.3 * aRand.y * aRand.y);
   vA *= smoothstep(0.0, 0.012, s) * smoothstep(1.0, 0.988, s) * 0.5 + 0.5;
   float show = max(uLV, uLD * 0.75) * (1.0 - 0.5 * uLP);
   vA *= show;
+  // Dark ink covers where light would add up, so it needs more strength to read the same.
+  vA = mix(vA, min(vA * 1.35, 0.85), uDay);
   if (a.w == 0.0) vA *= 0.6;
   gl_Position = projectionMatrix * mv;
   if (vA < 0.003) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -172,7 +194,16 @@ void main(){
   col += mix(uTint, vec3(0.7, 0.9, 1.0), 0.5) * fres * 0.28;
   float line = exp(-depth * 30.0);
   col += vec3(0.65, 0.92, 1.0) * line * 0.5;
-  gl_FragColor = vec4(col, (0.6 + 0.25 * fres) * uFade);
+  float alpha = 0.6 + 0.25 * fres;
+  if (uDay > 0.5) {
+    water = mix(pale(), uTint * 0.75, k);
+    press = cmap(0.0, t) * (0.9 + 0.1 * face);
+    col = mix(water, press, uLP * 0.94) * (0.98 + 0.08 * c);
+    col = mix(col, uTint * 0.3, fres * 0.5);
+    col = mix(col, vec3(1.0), line * 0.4);
+    alpha = mix(0.58 + 0.2 * k, 0.93, uLP) + 0.15 * fres;
+  }
+  gl_FragColor = vec4(col, alpha * uFade);
 }`;
 export const SURFACE_VERT = /* glsl */ `
 ${COMMON}
@@ -215,7 +246,14 @@ void main(){
   vec3 col = mix(base, sky, 0.12 + 0.6 * f);
   float spec = pow(max(dot(reflect(-v, n), normalize(vec3(0.3, 0.8, 0.5))), 0.0), 60.0);
   col += sky * spec * 0.9 + sky * swirl * 0.22;
-  gl_FragColor = vec4(col, (0.5 + 0.35 * f) * uFade);
+  float alpha = 0.5 + 0.35 * f;
+  if (uDay > 0.5) {
+    base = mix(pale(), cmap(0.0, pNorm(0.0)), uLP * 0.6);
+    col = mix(base, vec3(0.93, 0.97, 1.0), 0.15 + 0.6 * f) * (0.9 + 1.6 * vH);
+    col += vec3(1.0) * spec * 0.5 - uTint * max(-swirl, 0.0) * 0.5 + swirl * 0.1;
+    alpha = 0.72 + 0.2 * f;
+  }
+  gl_FragColor = vec4(col, alpha * uFade);
 }`;
 
 export const JET_FRAG = /* glsl */ `
@@ -227,6 +265,11 @@ void main(){
   float n = noise(vec2(vU.x * 14.0 - uTime * 9.0, vU.y * 6.0));
   vec3 c = mix(uTint * 0.5, vec3(0.75, 0.94, 1.0), pow(1.0 - face, 1.6) * 0.8 + n * 0.22);
   float a = (0.42 + 0.35 * (1.0 - face) + 0.15 * n) * uOn * uFade;
+  if (uDay > 0.5) {
+    c = mix(pale(), uTint * 0.4, pow(1.0 - face, 1.5) * 0.85);
+    c = mix(c, vec3(1.0), smoothstep(0.62, 0.95, n) * 0.6);
+    a = (0.55 + 0.35 * (1.0 - face)) * uOn * uFade;
+  }
   a *= 1.0 - smoothstep(0.8, 1.0, vU.x) * 0.35;
   gl_FragColor = vec4(c, a);
 }`;
@@ -241,7 +284,7 @@ void main(){
   float r = length(vQ);
   float w = sin(r * 26.0 - uTime * 9.0) * 0.5 + 0.5;
   float a = pow(w, 3.0) * smoothstep(1.0, 0.15, r) * 0.42 + smoothstep(0.3, 0.0, r) * 0.4;
-  gl_FragColor = vec4(mix(uTint, vec3(0.8, 0.95, 1.0), 0.55), a * uOn * uFade);
+  gl_FragColor = vec4(mix(mix(uTint, vec3(0.8, 0.95, 1.0), 0.55), uTint * 0.42, uDay), a * mix(1.0, 1.3, uDay) * uOn * uFade);
 }`;
 export const RIPPLE_VERT = /* glsl */ `varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
@@ -271,10 +314,10 @@ ${COMMON}
 uniform float uHS;
 varying float vKind; varying float vS; varying float vT;
 void main(){
-  vec3 hg = vec3(0.37, 0.88, 1.0), eg = vec3(1.0, 0.72, 0.34);
+  vec3 hg = mix(vec3(0.37, 0.88, 1.0), vec3(0.002, 0.18, 0.33), uDay), eg = mix(vec3(1.0, 0.72, 0.34), vec3(0.4, 0.1, 0.0), uDay);
   vec3 c = vKind < 0.5 ? hg : vKind < 1.5 ? eg : mix(hg, eg, vT);
-  float a = vKind < 1.5 ? 0.85 : vKind < 2.5 ? 0.14 : 0.2 * (0.3 + 0.7 * step(0.5, fract(vT * 14.0)));
-  gl_FragColor = vec4(c * (vKind < 1.5 ? mix(0.6, 1.15, smoothstep(0.0, 0.4, uHS)) : 0.8), a * uLH * uFade);
+  float a = vKind < 1.5 ? 0.85 : vKind < 2.5 ? mix(0.14, 0.2, uDay) : mix(0.2, 0.5, uDay) * (0.3 + 0.7 * step(0.5, fract(vT * 14.0)));
+  gl_FragColor = vec4(uDay > 0.5 ? c : c * (vKind < 1.5 ? mix(0.6, 1.15, smoothstep(0.0, 0.4, uHS)) : 0.8), a * uLH * uFade);
 }`;
 
 export const STREAM_VERT = /* glsl */ `
@@ -295,5 +338,5 @@ varying float vS; varying float vR; varying float vE; varying float vDr;
 void main(){
   if (vS > vDr) discard;
   float v = abs(stn(vE, 0.0, vS).w) / uVMax;
-  gl_FragColor = vec4(cmap(1.0, 0.35 + 0.65 * v), (0.3 + 0.5 * v) * uLS * uFade * smoothstep(0.0, 0.004, v));
+  gl_FragColor = vec4(cmap(1.0, 0.35 + 0.65 * v), mix(0.3 + 0.5 * v, 0.4 + 0.5 * v, uDay) * uLS * uFade * smoothstep(0.0, 0.004, v));
 }`;

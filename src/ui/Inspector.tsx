@@ -46,7 +46,7 @@ function Readouts({ id, type }: { id: string; type: 'edge' | 'node' }) {
   const e = (f: number) => () => { const l = liveNow(); const i = l?.eIdx(id) ?? -1; return l && i >= 0 && l.ready ? l.e(i, f) : NaN; };
   const n = (f: number) => () => { const l = liveNow(); const i = l?.nIdx(id) ?? -1; return l && i >= 0 && l.ready ? l.n(i, f) : NaN; };
   return (
-    <div className="grid gap-1.5 rounded-ctl bg-black/20 px-3 py-2.5">
+    <div className="grid gap-1.5 rounded-ctl bg-[var(--well)] px-3 py-2.5">
       {type === 'edge' && gas && <>
         <Stat k="Mass flow"><Num kind="massflow" get={() => liveNow()?.h(HD.mdot) ?? NaN} /></Stat>
         <Stat k="Exit Mach"><Num kind="mach" get={() => liveNow()?.at(0, 1, C.M) ?? NaN} /></Stat>
@@ -88,7 +88,7 @@ function FluidBox() {
         <div className="flex items-baseline justify-between"><span className="text-mute">Temperature</span><span className="num text-ink">{fmt(t, 'tempC', u)}<span className="unit">{unitOf('tempC', u)}</span></span></div>
         <div className="-mt-2 -mb-1"><Range label="Temperature" value={t} min={F.tMin} max={F.tMax} step={1} valueText={fmtU(t, 'tempC', u)} onChange={(v) => pushSpec({ ...get().spec, tempC: v })} /></div>
       </div>
-      <div className="grid gap-1.5 rounded-ctl bg-black/20 px-3 py-2.5">
+      <div className="grid gap-1.5 rounded-ctl bg-[var(--well)] px-3 py-2.5">
         <Stat k="Density ρ"><Num kind="density" get={() => liveNow()?.h(HD.rho) ?? NaN} /></Stat>
         <Stat k="Specific weight γ"><Num kind="gamma" get={() => (liveNow()?.h(HD.rho) ?? NaN) * G} /></Stat>
         <Stat k="Viscosity μ"><Num kind="visc" get={() => liveNow()?.h(HD.mu) ?? NaN} /></Stat>
@@ -122,7 +122,7 @@ export function Inspector() {
             <div className="h-px bg-line" />
             <FluidBox />
           </motion.div>
-          <div className="pointer-events-none sticky bottom-0 -mx-4 h-5 rounded-b-panel bg-gradient-to-t from-[#0b1120] to-transparent" />
+          <div className="pointer-events-none sticky bottom-0 -mx-4 h-5 rounded-b-panel bg-gradient-to-t from-pop to-transparent" />
         </motion.aside>
       )}
     </AnimatePresence>

@@ -9,6 +9,7 @@ import { HEAD_FRAG, HEAD_VERT, PARTICLE_FRAG, PARTICLE_VERT, STREAM_FRAG, STREAM
 import { mapLinear } from '@/design/colormaps';
 import { clamp, smooth } from '@/design/easing';
 import { useStore } from '@/ui/store';
+import { day } from '@/design/theme';
 
 export function Particles() {
   const { live, uni } = useStage();
@@ -41,6 +42,7 @@ export function Particles() {
   useEffect(() => () => geo.dispose(), [geo]);
   useEffect(() => () => mat.dispose(), [mat]);
   useFrame(() => {
+    mat.blending = day.value > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;
     mat.uniforms.uReveal.value = smooth((live.age - 1.1) / 0.9);
     const r = Math.min(...live.spec.edges.map((e) => live.rOf(Math.min(e.D1, e.D2, e.Dt ?? 1))));
     const size = clamp(r * 0.1, 0.006, 0.02) * Math.pow(20000 / count, 0.2);
@@ -109,7 +111,7 @@ export function Vectors() {
     const on = uni.uLVec.value as number;
     im.visible = on > 0.005 && live.ready;
     if (!im.visible) return;
-    mat.opacity = on * 0.72 * (uni.uFade.value as number);
+    mat.opacity = on * (day.value > 0.5 ? 0.92 : 0.72) * (uni.uFade.value as number);
     g.forEach(({ e, s }, k) => {
       const v = live.at(e, s, C.V);
       const len = (0.06 + 0.82 * Math.min(1, Math.abs(v) / live.vMax)) * on * (Math.abs(v) > 0.002 ? 1 : 0);
@@ -264,6 +266,7 @@ export function Bubbles() {
     for (let e = 0; e < live.nE; e++) if (live.e(e, E.minP) < pv && live.e(e, E.dry) < 0.5) for (let k = 0; k < 48; k++) if (live.at(e, k / 47, C.P) < pv) spots.push([e, k / 47]);
     let alive = false;
     mat.opacity = 0.7 * (uni.uFade.value as number);
+    if (day.value > 0.5) mat.color.setRGB(0.95, 0.72, 0.86); else mat.color.setRGB(1.1, 0.5, 0.9);
     b.forEach((o, k) => {
       o.life += dt;
       if (o.life > o.max) {

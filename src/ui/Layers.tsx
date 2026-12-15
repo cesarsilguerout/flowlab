@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { LayerId } from '@/presets';
 import { mapGradient } from '@/design/colormaps';
+import { useTheme } from '@/design/theme';
 import { pShown } from '@/design/units';
 import { uiTransition } from '@/design/easing';
 import { liveNow } from '@/scene/engine';
@@ -14,9 +15,10 @@ import { Icon } from './icons';
 const LAYERS: [LayerId, string][] = [
   ['pressure', 'Pressure'], ['velocity', 'Velocity'], ['vectors', 'Vectors'], ['density', 'Density'], ['gradients', 'Gradients'], ['heads', 'HGL / EGL'], ['streamlines', 'Streamlines'],
 ];
+const Strip = ({ map }: { map: 'pressure' | 'velocity' }) => <div className="h-[5px] rounded-full" style={{ background: mapGradient(map, useTheme((s) => s.theme)) }} />;
 const Bar = ({ map, lo, hi }: { map: 'pressure' | 'velocity'; lo: ReactNode; hi: ReactNode }) => (
   <>
-    <div className="h-[5px] rounded-full" style={{ background: mapGradient(map) }} />
+    <Strip map={map} />
     <div className="flex justify-between text-[11px] text-ink">{lo}{hi}</div>
   </>
 );

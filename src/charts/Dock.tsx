@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { C, E, STATIONS, type NetSpec } from '@/solver/types';
-import { SERIES } from '@/design/colormaps';
+import { seriesNow, useSeries } from '@/design/colormaps';
+import { useTheme } from '@/design/theme';
 import { pShown, toDisp, unitOf, type Kind } from '@/design/units';
 import { approach, uiTransition } from '@/design/easing';
 import { liveNow } from '@/scene/engine';
@@ -52,7 +53,7 @@ function PathPlot({ title, lines, src, zero }: { title: string; lines: (Line & {
         x.push(toDisp(d + t * L, 'length', u) + k * 1e-9);
         src.forEach((q, j) => ys[j].push(toDisp(q.get({ e: i, s: t }), q.kind, u)));
       }
-      s.probes.forEach((p) => { if (l.eIdx(p.edge) === i) marks.push({ x: toDisp(d + p.s * L, 'length', u), y: toDisp(src[0].get({ e: i, s: p.s }), src[0].kind, u), color: SERIES['ABCD'.indexOf(p.id)] }); });
+      s.probes.forEach((p) => { if (l.eIdx(p.edge) === i) marks.push({ x: toDisp(d + p.s * L, 'length', u), y: toDisp(src[0].get({ e: i, s: p.s }), src[0].kind, u), color: seriesNow()['ABCD'.indexOf(p.id)] }); });
       d += L;
     }
     const [lo, hi] = ext(ys);
@@ -87,6 +88,7 @@ function TimePlot({ tab }: { tab: 'level' | 'flow' | 'pins' }) {
   const probes = useStore((s) => s.probes);
   const path = useStore((s) => s.preset.flowPath);
   const span = useSpan();
+  const SERIES = useSeries();
   const cols = useMemo(() => {
     const nN = spec.nodes.length, nE = spec.edges.length;
     if (tab === 'level') return spec.nodes.map((n, i) => ({ n, i })).filter(({ n }) => n.kind === 'tank').map(({ i }, k) => ({ c: i, color: SERIES[k % 4], kind: 'length' as Kind }));
@@ -95,7 +97,7 @@ function TimePlot({ tab }: { tab: 'level' | 'flow' | 'pins' }) {
       return pick.map(({ i }, k) => ({ c: nN + i, color: SERIES[k % 4], kind: 'flow' as Kind }));
     }
     return probes.map((p) => { const k = 'ABCD'.indexOf(p.id); return { c: nN + nE + k * 2, color: SERIES[k], kind: 'pressure' as Kind }; });
-  }, [tab, spec.nodes.length, spec.edges.length, probes.map((p) => p.id).join(), path]);
+  }, [tab, spec.nodes.length, spec.edges.length, probes.map((p) => p.id).join(), path, SERIES]);
   const data = (): Frame | null => {
     const l = liveNow();
     if (!l?.ready || l.hist.n < 2) return null;
@@ -117,6 +119,7 @@ function PumpPlot() {
   const u = useStore((s) => s.units);
   const spec = useStore((s) => s.spec);
   const span = useSpan();
+  const SERIES = useSeries(), light = useTheme((s) => s.theme === 'light');
   const curve = useRef<{ q: number[]; h: number[] }>({ q: [], h: [] });
   const job = useRef<{ spec: NetSpec; n: number; q: number[]; h: number[] } | null>(null);
   const i = spec.edges.findIndex((e) => e.kind === 'pump');
@@ -147,7 +150,7 @@ function PumpPlot() {
       for (let m = 1; m < c.q.length; m++) if (Q >= c.q[m - 1] && Q <= c.q[m]) { const t = (Q - c.q[m - 1]) / (c.q[m] - c.q[m - 1] || 1); sv = c.h[m - 1] + (c.h[m] - c.h[m - 1]) * t; }
       s.push(sv === null ? null : toDisp(sv, 'head', u));
     }
-    return { x, ys: [p, s], y: span(0, toDisp((e.H0 ?? 1) * Math.max(1, n * n) * 1.05, 'head', u), 0), marks: [{ x: toDisp(l.e(i, E.Q), 'flow', u), y: toDisp(l.e(i, E.hPump), 'head', u), color: '#ffffff' }] };
+    return { x, ys: [p, s], y: span(0, toDisp((e.H0 ?? 1) * Math.max(1, n * n) * 1.05, 'head', u), 0), marks: [{ x: toDisp(l.e(i, E.Q), 'flow', u), y: toDisp(l.e(i, E.hPump), 'head', u), color: light ? '#12202f' : '#ffffff' }] };
   };
   return <Plot label="Pump curve and system curve" lines={[{ color: SERIES[0] }, { color: SERIES[1], dash: [5, 4] }]} data={data} height={PH} />;
 }
@@ -158,6 +161,7 @@ function Budget() {
   const ids = useStore((s) => s.preset.flowPath);
   const spec = useStore((s) => s.spec);
   const rows = ids.map((id) => spec.edges.find((e) => e.id === id)!).filter((e) => e && e.kind !== 'pump');
+  const SERIES = useSeries();
   const bars = useRef<(HTMLDivElement | null)[]>([]);
   const nums = useRef<(HTMLSpanElement | null)[]>([]);
   useTick(() => {
@@ -176,7 +180,7 @@ function Budget() {
       {rows.map((e, k) => (
         <div key={e.id} className="grid grid-cols-[84px_1fr_92px] items-center gap-2">
           <span className="truncate text-mute">{e.label}</span>
-          <span className="h-[7px] overflow-hidden rounded bg-white/[0.06]"><div ref={(x) => { bars.current[k] = x; }} className="h-full origin-left rounded transition-transform duration-150" style={{ background: SERIES[1] }} /></span>
+          <span className="h-[7px] overflow-hidden rounded bg-tint/[0.06]"><div ref={(x) => { bars.current[k] = x; }} className="h-full origin-left rounded transition-transform duration-150" style={{ background: SERIES[1] }} /></span>
           <span ref={(x) => { nums.current[k] = x; }} className="num whitespace-pre text-right text-[11px]" />
         </div>
       ))}
@@ -185,6 +189,7 @@ function Budget() {
 }
 
 export function Dock() {
+  const SERIES = useSeries(), light = useTheme((s) => s.theme === 'light');
   const open = useStore((s) => s.dock);
   const gas = useStore((s) => !!s.spec.gas);
   const abs = useStore((s) => s.abs);
@@ -201,11 +206,11 @@ export function Dock() {
         {open ? (
           <motion.section key="dock" aria-label="Charts" initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 60 }} transition={uiTransition()} className="panel pointer-events-auto relative flex h-[200px] gap-1 p-2 pt-1.5">
             {hasPath ? <>
-              <PathPlot key={gas ? 'pg' : 'p'} title="Pressure" lines={[{ color: '#dc5fb0' }]} src={[{ kind: 'pressure', get: (o) => pShown(L(C.P)(o), abs) }]} />
+              <PathPlot key={gas ? 'pg' : 'p'} title="Pressure" lines={[{ color: light ? '#b32f7c' : '#dc5fb0' }]} src={[{ kind: 'pressure', get: (o) => pShown(L(C.P)(o), abs) }]} />
               <PathPlot key={gas ? 'vg' : 'v'} title="Velocity" zero lines={[{ color: SERIES[0] }]} src={[{ kind: 'velocity', get: (o) => Math.abs(L(C.V)(o)) }]} />
               {gas
                 ? <PathPlot key="m" title="Mach" zero lines={[{ color: SERIES[1] }]} src={[{ kind: 'mach', get: L(C.M) }]} />
-                : <PathPlot key="h" title="Head" lines={[{ color: SERIES[0], name: 'HGL' }, { color: SERIES[1], name: 'EGL' }, { color: 'rgba(214,228,245,0.45)', name: 'z', dash: [4, 4] }]} src={[{ kind: 'head', get: L(C.HGL) }, { kind: 'head', get: L(C.H) }, { kind: 'head', get: L(C.z) }]} />}
+                : <PathPlot key="h" title="Head" lines={[{ color: SERIES[0], name: 'HGL' }, { color: SERIES[1], name: 'EGL' }, { color: light ? 'rgba(24,42,62,0.55)' : 'rgba(214,228,245,0.45)', name: 'z', dash: [4, 4] }]} src={[{ kind: 'head', get: L(C.HGL) }, { kind: 'head', get: L(C.H) }, { kind: 'head', get: L(C.z) }]} />}
             </> : <div className="grid flex-[3] place-items-center text-mute">Connect two parts to see the flow path here.</div>}
             <div className="min-w-0 flex-[1.15] max-[899px]:flex-[2]">
               <div className="flex h-7 items-center pl-2">

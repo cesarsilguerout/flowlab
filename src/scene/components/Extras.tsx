@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { C, E } from '@/solver/types';
 import { darkMetal, metal, revealOf, useStage } from '../ctx';
 import { get, setS, useStore, type Probe } from '@/ui/store';
-import { SERIES } from '@/design/colormaps';
+import { useSeries } from '@/design/colormaps';
+import { day, themeNow, useTheme, type Theme } from '@/design/theme';
 import { approach, smooth } from '@/design/easing';
 import { useAnchor } from '../overlay';
 import { placeCard } from '@/ui/probeLayout';
@@ -21,8 +22,8 @@ function Pin({ p, k }: { p: Probe; k: number }) {
   const g = useRef<THREE.Group>(null), ring = useRef<THREE.Mesh>(null);
   const controls = useThree((s) => s.controls) as unknown as { enabled: boolean } | null;
   const { gl, camera, size } = useThree();
-  const color = SERIES[k % SERIES.length];
-  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.5), transparent: true, depthTest: false, toneMapped: false }), [color]);
+  const series = useSeries(), color = series[k % series.length];
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(day.value > 0.5 ? 1 : 1.5), transparent: true, depthTest: false, toneMapped: false }), [color]);
   const cur = useRef(new THREE.Vector3(1e9, 0, 0)).current;
   const t = useMemo(() => new THREE.Vector3(), []);
   const z = useMemo(() => new THREE.Vector3(0, 0, 1), []);
@@ -101,6 +102,7 @@ export function ScrubCursor() {
     if (!g.current) return;
     g.current.visible = a.current > 0.02;
     mat.opacity = a.current;
+    if (day.value > 0.5) mat.color.setRGB(0, 0.2, 0.36); else mat.color.setRGB(0.7, 2.2, 2.6);
     if (!on) return;
     const q = pathPoint(live, s.preset.flowPath, s.scrub!);
     if (!q) return;
@@ -143,7 +145,7 @@ export function GhostView() {
     });
   }, [ghost, live, stage.leaving]);
   useEffect(() => () => geos.forEach((g) => g.dispose()), [geos]);
-  useFrame((_, dt) => { mat.opacity = approach(mat.opacity, ghost ? 0.22 : 0, 0.08, dt); });
+  useFrame((_, dt) => { mat.color.set(day.value > 0.5 ? '#08769c' : '#5ee1ff'); mat.opacity = approach(mat.opacity, ghost ? (day.value > 0.5 ? 0.35 : 0.22) : 0, 0.08, dt); });
   return <>{geos.map((g, i) => <mesh key={i} geometry={g} material={mat} renderOrder={12} frustumCulled={false} raycast={() => null} />)}</>;
 }
 
@@ -152,6 +154,13 @@ const box = new THREE.BoxGeometry(1, 1, 1);
 const cellG = new THREE.CylinderGeometry(1, 1, 1, 28);
 const finM = new THREE.MeshBasicMaterial({ color: '#7fb4e6', transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide });
 const plateM = new THREE.MeshPhysicalMaterial({ color: '#51627d', metalness: 0.8, roughness: 0.35, clearcoat: 0.5, transparent: true, opacity: 0.55 });
+
+const PROPS: Record<Theme, () => void> = {
+  dark: () => { finM.color.set('#7fb4e6'); finM.opacity = 0.07; plateM.color.set('#51627d'); plateM.metalness = 0.8; plateM.opacity = 0.55; },
+  light: () => { finM.color.set('#3f6d96'); finM.opacity = 0.06; plateM.color.set('#93a5ba'); plateM.metalness = 0.35; plateM.opacity = 0.7; },
+};
+PROPS[themeNow()]();
+useTheme.subscribe((s) => PROPS[s.theme]());
 
 function Ridge() {
   const { live, stage } = useStage();
@@ -172,14 +181,16 @@ function Ridge() {
     g.computeVertexNormals();
     return g;
   }, []);
-  // Dark terrain with survey contours, one per metre of elevation.
+  // Terrain with survey contours, one per metre of elevation: night rock, or a paper relief map by day.
   const mat = useMemo(() => new THREE.ShaderMaterial({
-    transparent: true, uniforms: { uA: { value: 1 }, uS: { value: live.view.S } },
+    transparent: true, uniforms: { uDay: day, uA: { value: 1 }, uS: { value: live.view.S } },
     vertexShader: 'varying vec3 vW; varying vec3 vN; varying vec3 vV; varying float vH; void main(){ vH = position.y; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: `varying vec3 vW; varying vec3 vN; varying vec3 vV; varying float vH; uniform float uA, uS;
+    fragmentShader: `varying vec3 vW; varying vec3 vN; varying vec3 vV; varying float vH; uniform float uA, uS, uDay;
       void main(){ float z = vW.y / uS; float w = fwidth(z); float l = 1.0 - smoothstep(0.6, 1.6, abs(fract(z - 0.5) - 0.5) / max(w, 1e-4));
       float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.0); float lit = 0.5 + 0.5 * normalize(vN).y;
       vec3 c = mix(vec3(0.004, 0.007, 0.014), vec3(0.016, 0.028, 0.052), lit * smoothstep(0.0, 1.0, vH)) + vec3(0.03, 0.09, 0.16) * f * 0.8 + vec3(0.08, 0.24, 0.34) * l * 0.5;
+      if (uDay > 0.5) { vec3 n = normalize((vec4(normalize(vN), 0.0) * viewMatrix).xyz); float d = clamp(dot(n, normalize(vec3(-0.5, 0.75, 0.45))), 0.0, 1.0);
+        c = mix(vec3(0.36, 0.37, 0.36), vec3(0.83, 0.8, 0.73), 0.25 + 0.75 * d); c = mix(c, vec3(0.8, 0.86, 0.92), (1.0 - smoothstep(0.0, 0.35, vH)) * 0.7); c = mix(c, vec3(0.28, 0.2, 0.12), l * 0.42); }
       gl_FragColor = vec4(c, uA * smoothstep(0.0, 0.03, vH)); }`,
   }), [live]);
   useFrame(() => {
@@ -192,7 +203,7 @@ function Ridge() {
     ref.current.position.set(c.x, 0, 0);
     mat.uniforms.uA.value = (1 - live.out) * 0.97;
   });
-  return <mesh ref={ref} geometry={geo} material={mat} raycast={() => null} />;
+  return <mesh ref={ref} castShadow geometry={geo} material={mat} raycast={() => null} />;
 }
 function BatteryProps() {
   const { live, stage } = useStage();
@@ -202,15 +213,15 @@ function BatteryProps() {
   useFrame(() => { if (g.current) { const k = revealOf(stage, 'plate', 1) * (1 - live.out); g.current.scale.set(1, Math.max(k, 1e-3), 1); g.current.visible = k > 0.01; } });
   return (
     <group ref={g}>
-      <mesh geometry={box} material={plateM} position={P(0, 0.168, 0)} scale={[0.46 * S, 0.022 * S, 0.4 * S]} raycast={() => null} />
+      <mesh castShadow geometry={box} material={plateM} position={P(0, 0.168, 0)} scale={[0.46 * S, 0.022 * S, 0.4 * S]} raycast={() => null} />
       {Array.from({ length: 40 }, (_, k) => {
         const x = -0.196 + (k % 8) * 0.056, z = -0.15 + Math.floor(k / 8) * 0.075;
-        return <mesh key={k} geometry={cellG} material={k % 2 ? darkMetal : metal} position={P(x, 0.088, z)} scale={[0.023 * S, 0.135 * S, 0.023 * S]} raycast={() => null} />;
+        return <mesh key={k} castShadow geometry={cellG} material={k % 2 ? darkMetal : metal} position={P(x, 0.088, z)} scale={[0.023 * S, 0.135 * S, 0.023 * S]} raycast={() => null} />;
       })}
       {Array.from({ length: 13 }, (_, k) => (
         <mesh key={'f' + k} geometry={box} material={finM} renderOrder={1} position={P(0.56, 0.355, -0.15 + k * 0.025)} scale={[0.07 * S, 0.37 * S, 0.0022 * S]} raycast={() => null} />
       ))}
-      {[-0.165, 0.165].flatMap((z) => [0.525, 0.595].map((x) => <mesh key={`${x}${z}`} geometry={box} material={metal} position={P(x, 0.275, z)} scale={[0.008 * S, 0.55 * S, 0.008 * S]} raycast={() => null} />))}
+      {[-0.165, 0.165].flatMap((z) => [0.525, 0.595].map((x) => <mesh key={`${x}${z}`} castShadow geometry={box} material={metal} position={P(x, 0.275, z)} scale={[0.008 * S, 0.55 * S, 0.008 * S]} raycast={() => null} />))}
       {[-0.165, 0.165].map((z) => <mesh key={'t' + z} geometry={box} material={metal} position={P(0.56, 0.55, z)} scale={[0.078 * S, 0.008 * S, 0.008 * S]} raycast={() => null} />)}
     </group>
   );

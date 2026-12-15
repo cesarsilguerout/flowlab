@@ -5,7 +5,7 @@ mkdirSync('qa/out', { recursive: true });
 const k = process.argv.indexOf('--url');
 const url = k > 0 ? process.argv[k + 1] : 'http://localhost:5199';
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, colorScheme: 'dark' });
 const logs = [], outside = [];
 let bad = 0, page;
 const watch = (p) => {
@@ -149,7 +149,30 @@ await step('build', async () => {
 });
 await page.close();
 
-const red = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+const day = await browser.newContext({ viewport: { width: 1280, height: 720 }, colorScheme: 'light' });
+await open('preset=drain', day);
+await step('theme', async () => {
+  const look = () => page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor, document.querySelector('meta[name="theme-color"]').content].join());
+  const LIGHT = 'light,rgb(233, 239, 245),#e9eff5', DARK = 'dark,rgb(7, 9, 15),#07090f';
+  const sw = page.getByRole('switch', { name: 'Light mode' }).last();
+  check('follows a light device', (await look()) === LIGHT && (await sw.getAttribute('aria-checked')) === 'true', await look());
+  await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(900);
+  check('follows the device when it changes', (await look()) === DARK, await look());
+  const t = await S('[s.presetId, s.probes.length, l.n(0, 1) > 0.5].join()');
+  await sw.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(1200);
+  check('switch works by keyboard', (await look()) === LIGHT); await shot('light');
+  check('switching keeps the simulation', (await S('[s.presetId, s.probes.length, l.n(0, 1) > 0.5].join()')) === t, t);
+  await page.reload(); await page.waitForTimeout(4500);
+  check('choice is remembered', (await look()) === LIGHT);
+  await sw.click(); await page.waitForTimeout(900); await page.emulateMedia({ colorScheme: 'light' }); await page.waitForTimeout(900);
+  check('back on the device setting it follows again', (await look()) === LIGHT, await look());
+  for (let i = 0; i < 6; i++) { await sw.click(); await page.waitForTimeout(60); }
+  await page.waitForTimeout(900);
+  check('fast switching settles', (await look()) === LIGHT, await look());
+});
+await page.close();
+
+const red = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce', colorScheme: 'dark' });
 await open('preset=drain', red);
 await step('reduced', async () => {
   const a = await at('tail', 0); await page.waitForTimeout(5000); const b = await at('tail', 0);
@@ -160,7 +183,7 @@ await step('reduced', async () => {
 });
 await page.close();
 
-const pad = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const pad = await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, colorScheme: 'light' });
 await open('preset=venturi', pad);
 await step('touch', async () => {
   const small = await page.evaluate(() => [...document.querySelectorAll('button, input[type=range], [role=switch]')].filter((e) => e.offsetParent !== null).map((e) => { const b = e.getBoundingClientRect(), p = getComputedStyle(e, '::before'); const ex = p.content !== 'none' && p.position === 'absolute' ? -2 * parseFloat(p.top || '0') : 0; return [e.getAttribute('aria-label') || e.textContent, Math.round(b.width + ex), Math.round(b.height + ex)]; }).filter(([, , h]) => h < 44));

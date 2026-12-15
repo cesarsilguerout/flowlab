@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { C } from '@/solver/types';
 import { pShown } from '@/design/units';
-import { SERIES } from '@/design/colormaps';
+import { useSeries } from '@/design/colormaps';
 import { liveNow, select } from '@/scene/engine';
 import { uiTransition } from '@/design/easing';
 import { setS, useStore, type Probe } from './store';
@@ -42,7 +42,7 @@ function Card({ p, compact }: { p: Probe; compact: boolean }) {
   const abs = useStore((s) => s.abs);
   const gas = useStore((s) => !!s.spec.gas);
   const math = useStore((s) => s.mathProbe === p.id);
-  const color = SERIES['ABCD'.indexOf(p.id)];
+  const color = useSeries()['ABCD'.indexOf(p.id)];
   const rg = useRef<HTMLSpanElement>(null);
   const at = (c: number) => () => { const l = liveNow(); const i = l?.eIdx(p.edge) ?? -1; return l?.ready && i >= 0 ? l.at(i, p.s, c) : NaN; };
   useTick(() => { const r = at(C.Re)(); const t = !Number.isFinite(r) || r < 1 ? 'Still' : regime(r); if (rg.current && rg.current.textContent !== t) rg.current.textContent = t; });

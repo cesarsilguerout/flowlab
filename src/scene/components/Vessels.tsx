@@ -113,16 +113,16 @@ function Vessel({ n, i }: { n: NodeSpec; i: number }) {
   const sideG = round ? cylG : boxG;
   return (
     <group ref={root}>
-      <mesh ref={base} geometry={round ? baseG : unitBox} material={metal} raycast={() => null} />
+      <mesh ref={base} castShadow geometry={round ? baseG : unitBox} material={metal} raycast={() => null} />
       <group ref={legs}>
         {[0, 1, 2, 3].map((k) => {
           const a = Math.PI / 4 + (k * Math.PI) / 2, f = round ? 1 : 1.3;
-          return <mesh key={k} geometry={legG} material={darkMetal} position={[Math.cos(a) * f, 0, Math.sin(a) * f]} raycast={() => null} />;
+          return <mesh key={k} castShadow geometry={legG} material={darkMetal} position={[Math.cos(a) * f, 0, Math.sin(a) * f]} raycast={() => null} />;
         })}
       </group>
       <mesh ref={water} geometry={round ? waterCyl : waterBox} material={wm} renderOrder={1} frustumCulled={false} raycast={() => null} />
       <mesh ref={surf} geometry={round ? discG : planeG} material={sm} renderOrder={3} frustumCulled={false} raycast={() => null} />
-      <mesh ref={glassM} geometry={sideG} material={glass} renderOrder={8} {...on}>
+      <mesh ref={glassM} castShadow geometry={sideG} material={glass} renderOrder={8} {...on}>
         <mesh geometry={sideG} material={back} renderOrder={0} raycast={() => null} />
       </mesh>
       <group ref={rimT}>
@@ -145,8 +145,9 @@ function Plenum({ n, i }: { n: NodeSpec; i: number }) {
   const core = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { ...uni, uP: { value: 0 } }, transparent: true, depthWrite: false,
     vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
-    fragmentShader: `uniform sampler2D uMap; uniform float uLP, uFade, uP; uniform vec3 uTint; varying vec3 vN; varying vec3 vV;
-      void main(){ float f = abs(dot(normalize(vN), normalize(vV))); vec3 c = mix(uTint*0.3, texture(uMap, vec2(clamp(uP,0.01,0.99), 0.1667)).rgb*0.8, uLP); gl_FragColor = vec4(c*(0.5+0.6*f), (0.2+0.5*f)*uFade); }`,
+    fragmentShader: `uniform sampler2D uMap; uniform float uLP, uFade, uP, uDay; uniform vec3 uTint; varying vec3 vN; varying vec3 vV;
+      void main(){ float f = abs(dot(normalize(vN), normalize(vV))); vec3 c = mix(uTint*0.3, texture(uMap, vec2(clamp(uP,0.01,0.99), 0.1667)).rgb*0.8, uLP); if (uDay > 0.5) { c = mix(mix(pow(uTint, vec3(0.55)), vec3(1.0), 0.22), texture(uMap, vec2(clamp(uP,0.01,0.99), 0.1667)).rgb, uLP); gl_FragColor = vec4(c*(0.84+0.2*f), mix(0.62+0.25*f, 0.95, uLP)*uFade); }
+        else gl_FragColor = vec4(c*(0.5+0.6*f), (0.2+0.5*f)*uFade); }`,
   }), [uni]);
   const on = useHandlers(n);
   useFrame(() => {
@@ -163,7 +164,7 @@ function Plenum({ n, i }: { n: NodeSpec; i: number }) {
   return (
     <group ref={g}>
       <mesh geometry={capsule} material={core} rotation={[0, 0, Math.PI / 2]} scale={0.9} renderOrder={1} raycast={() => null} />
-      <mesh geometry={capsule} material={glass} rotation={[0, 0, Math.PI / 2]} renderOrder={8} {...on} />
+      <mesh castShadow geometry={capsule} material={glass} rotation={[0, 0, Math.PI / 2]} renderOrder={8} {...on} />
       {[-0.55, 0.55].map((x) => <mesh key={x} geometry={bandG} material={metal} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]} raycast={() => null} />)}
     </group>
   );

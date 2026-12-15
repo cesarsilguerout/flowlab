@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Flowlab: a live fluid mechanics sandbox</title>
     <meta name="description" content="Open a valve, spin a pump, squeeze a pipe, and watch pressure, velocity and head respond in real time." />
-    <meta name="theme-color" content="#07090F" />
+    <meta name="theme-color" content="#07090f" />
+    <script>
+      // Sets the theme before the first paint, so a light page never flashes dark. The rest is in src/design/theme.ts.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('flowlab.theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+        if (t === 'light') document.querySelector('meta[name="theme-color"]').content = '#e9eff5';
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content="Flowlab" />
     <meta property="og:description" content="Learn fluid mechanics by playing with a live 3D system of tanks, pipes, valves and pumps." />

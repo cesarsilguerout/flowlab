@@ -3,6 +3,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '@/ui/store';
 import { clickPort, moveTo, placeAt, SNAP, useBuild } from '@/learn/build';
+import { useTheme } from '@/design/theme';
 import { useStage } from '../ctx';
 
 const portG = new THREE.SphereGeometry(1, 20, 14);
@@ -22,6 +23,8 @@ export function BuildTools() {
     idle: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.3, 1.6), transparent: true, opacity: 0.85, depthTest: false, toneMapped: false }),
     hot: new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.4, 0.5), transparent: true, opacity: 0.95, depthTest: false, toneMapped: false }),
   }), []);
+  const light = useTheme((s) => s.theme === 'light');
+  if (light) { mats.idle.color.setRGB(0.01, 0.26, 0.42); mats.hot.color.setRGB(0.72, 0.2, 0.01); } else { mats.idle.color.setRGB(0.5, 1.3, 1.6); mats.hot.color.setRGB(2.2, 1.4, 0.5); }
   const { S, origin } = live.view;
   const placing = !!tool && tool !== 'connect' && tool !== 'move';
   const toM = (p: THREE.Vector3): [number, number] => [(p.x - stage.x) / S + origin[0], p.z / S + origin[2]];

@@ -1,6 +1,6 @@
 /**
  * Visual QA. Usage: node qa/shoot.mjs [--url http://localhost:5199] [--presets drain,venturi] [--sizes 1440x900,1280x720]
- *   [--tier high] [--wait 5000] [--reduced] [--transition] [--perf] [--do "js expression"] [--tag name] [--layers a,b]
+ *   [--tier high] [--wait 5000] [--reduced] [--transition] [--perf] [--do "js expression"] [--tag name] [--layers a,b] [--theme dark|light]
  * Screenshots go to qa/out. Prints console problems and frame times as JSON.
  */
 import { chromium } from 'playwright-core';
@@ -15,7 +15,7 @@ mkdirSync('qa/out', { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: !arg('headed', false), args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const report = [];
 for (const [w, h] of sizes) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: arg('reduced', false) ? 'reduce' : 'no-preference', hasTouch: !!arg('touch', false) });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: arg('reduced', false) ? 'reduce' : 'no-preference', hasTouch: !!arg('touch', false), colorScheme: String(arg('theme', 'dark')) });
   for (const p of presets) {
     const page = await ctx.newPage();
     const logs = [];

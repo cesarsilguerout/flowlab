@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
 import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
+import { useTheme } from '@/design/theme';
 import { useTick } from '@/ui/Num';
 
 export interface Line { color: string; width?: number; fill?: string; dash?: number[] }
 export interface Frame { x: Float64Array | number[]; ys: (Float64Array | number[] | (number | null)[])[]; y: [number, number]; xr?: [number, number]; marks?: { x: number; y: number; color: string }[] }
 
-const AX = 'rgba(214,228,245,0.6)';
+const AXIS = { dark: 'rgba(214,228,245,0.6)', light: 'rgba(24,42,62,0.74)' };
+const GRID = { dark: 'rgba(255,255,255,0.05)', light: 'rgba(22,54,90,0.09)' };
 const FONT = '11px "JetBrains Mono Variable", "JetBrains Mono", monospace';
 const tick = (v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1)}k` : Number(v.toPrecision(3)).toString()).replace('-', '−');
 
@@ -15,18 +17,19 @@ export function Plot({ lines, data, height, hover, label }: { lines: Line[]; dat
   const box = useRef<HTMLDivElement>(null);
   const u = useRef<uPlot | null>(null);
   const range = useRef<{ x: [number, number]; y: [number, number]; marks: Frame['marks'] }>({ x: [0, 1], y: [0, 1], marks: [] });
+  const theme = useTheme((s) => s.theme);
   const key = JSON.stringify(lines);
   const hov = useRef(hover);
   hov.current = hover;
   useEffect(() => {
-    const el = box.current!;
+    const el = box.current!, AX = AXIS[theme], GR = GRID[theme];
     const p = new uPlot({
       width: Math.max(80, el.clientWidth), height, padding: [8, 10, 0, 0], legend: { show: false },
       cursor: { x: !!hov.current, y: false, points: { size: 6, fill: (_, i) => lines[i - 1]?.color ?? '#fff', stroke: () => 'transparent' }, drag: { x: false, y: false, setScale: false } },
       scales: { x: { time: false, range: () => range.current.x }, y: { range: () => range.current.y } },
       axes: [
-        { stroke: AX, font: FONT, size: 22, gap: 3, space: 52, ticks: { show: false }, grid: { stroke: 'rgba(255,255,255,0.05)', width: 1 }, values: (_, v) => v.map(tick) },
-        { stroke: AX, font: FONT, size: 44, gap: 5, space: 26, ticks: { show: false }, grid: { stroke: 'rgba(255,255,255,0.05)', width: 1 }, values: (_, v) => v.map(tick) },
+        { stroke: AX, font: FONT, size: 22, gap: 3, space: 52, ticks: { show: false }, grid: { stroke: GR, width: 1 }, values: (_, v) => v.map(tick) },
+        { stroke: AX, font: FONT, size: 44, gap: 5, space: 26, ticks: { show: false }, grid: { stroke: GR, width: 1 }, values: (_, v) => v.map(tick) },
       ],
       series: [{}, ...lines.map((l) => ({ stroke: l.color, width: l.width ?? 1.8, fill: l.fill, dash: l.dash, points: { show: false } }))],
       hooks: {
@@ -35,7 +38,7 @@ export function Plot({ lines, data, height, hover, label }: { lines: Line[]; dat
           const g = q.ctx;
           for (const m of range.current.marks ?? []) {
             const X = q.valToPos(m.x, 'x', true), Y = q.valToPos(m.y, 'y', true);
-            g.save(); g.fillStyle = m.color; g.shadowColor = m.color; g.shadowBlur = 8 * devicePixelRatio;
+            g.save(); g.fillStyle = m.color; g.shadowColor = m.color; g.shadowBlur = (theme === 'dark' ? 8 : 0) * devicePixelRatio;
             g.beginPath(); g.arc(X, Y, 3.6 * devicePixelRatio, 0, 7); g.fill(); g.restore();
           }
         }],
@@ -46,7 +49,7 @@ export function Plot({ lines, data, height, hover, label }: { lines: Line[]; dat
     ro.observe(el);
     return () => { ro.disconnect(); p.destroy(); u.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, height]);
+  }, [key, height, theme]);
   useTick(() => {
     const p = u.current;
     const f = p && data();

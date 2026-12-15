@@ -1,5 +1,5 @@
 /** Places probe cards near their pins without covering each other or the panels. Pure DOM, driven from the render loop. */
-import { SERIES } from '@/design/colormaps';
+import { seriesNow } from '@/design/colormaps';
 
 interface Slot { el: HTMLElement | null; line: SVGPathElement | null; x: number; y: number; cx: number; cy: number; vis: boolean; seen: number }
 const slots = new Map<string, Slot>();
@@ -57,7 +57,7 @@ export function layoutCards(b: Bounds, dt: number, below = false, avoid: [number
       const ax = Math.min(s.cx + w - 18, Math.max(s.cx + 18, s.x)), ay = s.y < s.cy ? s.cy : s.y > s.cy + h ? s.cy + h : s.cy + h / 2;
       const px = ay === s.cy + h / 2 ? (s.x < s.cx ? s.cx : s.cx + w) : ax;
       s.line.setAttribute('d', `M${s.x.toFixed(1)} ${s.y.toFixed(1)} L${px.toFixed(1)} ${ay.toFixed(1)}`);
-      s.line.setAttribute('stroke', SERIES['ABCD'.indexOf(id) % SERIES.length]);
+      s.line.setAttribute('stroke', seriesNow()['ABCD'.indexOf(id) % 4]);
     }
   }
 }

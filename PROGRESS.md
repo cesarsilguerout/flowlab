@@ -14,6 +14,7 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - **M8 Build mode** snap grid, auto-routed pipes with elbow losses, undo/redo, local save, JSON export.
 - **M9 Release** production build, share image, README, final QA.
 - **Floor grid and ruler** the grid is hidden until a part is placed or dragged in build mode, or kept on with the toggle next to Fit all (remembered locally). The elevation ruler spans only the parts on screen.
+- **Light mode** follows the device until the switch next to Model is used (remembered locally; choosing the device's own setting follows it again). The scene has its own light, floor shadows, glass, water, particles and color scales.
 
 ## Next
 - Measure on a MacBook Air M4 (see Known limitations).
@@ -21,9 +22,10 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 
 ## How it was verified
 - `npm test`: solver against closed forms and handbook values, 5,000 random networks, mass balance, plus all presets and whether the challenges can be won.
-- `node qa/interact.mjs --url <server>`: handwheel, pins, scrub, math, pause/reset, predict, seven flights, the 2 L/s challenge, build mode, reduced motion, touch, console, outside requests.
+- `node qa/interact.mjs --url <server>`: handwheel, pins, scrub, math, pause/reset, predict, seven flights, the 2 L/s challenge, build mode, light and dark, reduced motion, touch, console, outside requests.
 - `node qa/load.mjs`: first visit with automatic quality, coach marks, second visit.
-- `node qa/shoot.mjs --perf`: screenshots and frame times.
+- `node qa/shoot.mjs --perf --theme light|dark`: screenshots and frame times.
+- `node qa/themes.mjs --theme light|dark`: layers, other fluids, cavitation, inspector, math, menu and build mode.
 
 ## Decisions
 - Node.js was missing. The official Node 26.15.0 zip (SHA-256 checked) lives in `~/.local/nodejs`, with `node/npm/npx` shims in `~/.local/bin`. No system settings were changed.
@@ -35,6 +37,8 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - The floor grid uses the 0.25 m snap size while building, so parts land on its lines.
 - The ruler (`src/scene/ruler.ts`) is measured from the drawn parts once per display frame and stands left of them, inside the area free of panels.
 - Quality tiers: high (20,000 particles, mirror floor, SSAO), mid (20,000, neither), low (5,000).
+- Dark adds light in a black room (ACES, bloom). Light is tinted glass and ink on paper (neutral tone mapping, no bloom, normal blending, one shadow-casting light). The `day` uniform in `src/design/theme.ts` picks the branch, so switching never rebuilds the simulation.
+- Color scales brighten with value in the dark and darken with value in the light. `colormaps.test.ts` checks both stay in order.
 - Shader info logs are off in production only. N8AO, a third-party pass, logs a harmless X3595 driver note at tier high in development.
 - The siphon challenge asks for a 13.5 m ridge: it boils with default settings and is fixed by raising the lake.
 

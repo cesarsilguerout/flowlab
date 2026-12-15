@@ -60,7 +60,7 @@ function Ruler() {
   return (
     <div ref={root} data-ruler="">
       {Array.from({ length: RULER_MAX }, (_, i) => (
-        <div key={i} className="num absolute left-0 top-0 whitespace-nowrap text-[11px] text-mute opacity-0 transition-opacity [text-shadow:0_0_3px_#07090f,0_0_6px_#07090f,0_0_10px_#07090f] duration-200">
+        <div key={i} className="num absolute left-0 top-0 whitespace-nowrap text-[11px] text-mute opacity-0 transition-opacity [text-shadow:0_0_3px_var(--halo),0_0_6px_var(--halo),0_0_10px_var(--halo)] duration-200">
           <span className="mr-1.5 inline-block h-px w-2.5 bg-current align-middle opacity-70" /><span />
         </div>
       ))}
@@ -99,7 +99,7 @@ function HeadTags() {
     o.x += st.x;
     return true;
   };
-  return <><Tag at={mk(C.H)} dy={-11} dx={-16} className="text-[11px] font-semibold text-amber [text-shadow:0_0_6px_#07090f]">EGL</Tag><Tag at={mk(C.HGL)} dy={12} dx={-16} className="text-[11px] font-semibold text-accent [text-shadow:0_0_6px_#07090f]">HGL</Tag></>;
+  return <><Tag at={mk(C.H)} dy={-11} dx={-16} className="text-[11px] font-semibold text-amber [text-shadow:0_0_6px_var(--halo)]">EGL</Tag><Tag at={mk(C.HGL)} dy={12} dx={-16} className="text-[11px] font-semibold text-accent [text-shadow:0_0_6px_var(--halo)]">HGL</Tag></>;
 }
 
 interface Badge { key: string; text: string; warn?: boolean; e: number; s: number }

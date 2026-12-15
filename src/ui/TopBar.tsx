@@ -4,7 +4,7 @@ import { loadPreset, reset, setPlaying, setTimeScale } from '@/scene/engine';
 import { enterBuild } from '@/learn/build';
 import { uiTransition } from '@/design/easing';
 import { useStore } from './store';
-import { Range, Select } from './controls';
+import { Range, Select, ThemeSwitch } from './controls';
 import { Icon } from './icons';
 
 const enter = (delay: number, x = 0, y = 0) => ({ initial: { opacity: 0, x, y }, animate: { opacity: 1, x: 0, y: 0 }, transition: { ...uiTransition(), delay } });
@@ -28,8 +28,10 @@ export function TopBar() {
           <span className="w-[104px] max-[899px]:w-[60px]"><Range label="Time scale" value={ts} min={0.1} max={10} step={0.1} log onChange={(v) => setTimeScale(Math.abs(v - 1) < 0.06 ? 1 : v)} valueText={`${ts.toFixed(1)} times`} /></span>
           <span className="num w-[5ch] text-right text-ink">{ts.toFixed(1)}×</span>
         </label>
+        {/* Phones hide the corner panel, so the switch lives here. */}
+        <ThemeSwitch className="min-[700px]:hidden" />
       </div>
-      <motion.p key={id} aria-hidden={busy} initial={{ opacity: 0 }} animate={{ opacity: busy ? 0 : 1 }} transition={{ duration: 0.25, delay: busy ? 0 : 0.4 }} className="m-0 max-w-[min(90vw,560px)] self-center text-center text-[13px] text-mute [text-shadow:0_1px_8px_#07090f]">{hint}</motion.p>
+      <motion.p key={id} aria-hidden={busy} initial={{ opacity: 0 }} animate={{ opacity: busy ? 0 : 1 }} transition={{ duration: 0.25, delay: busy ? 0 : 0.4 }} className="m-0 max-w-[min(90vw,560px)] self-center text-center text-[13px] text-mute [text-shadow:0_1px_8px_var(--halo)]">{hint}</motion.p>
     </motion.header>
   );
 }

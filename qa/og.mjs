@@ -1,7 +1,7 @@
 /** Renders public/og.png (1200x630) from the live scene. Usage: node qa/og.mjs */
 import { chromium } from 'playwright-core';
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
-const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+const p = await b.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'dark' });
 await p.goto('http://localhost:5199/?preset=venturi&tier=high&nocoach');
 await p.evaluate(() => window.__flow.set({ probes: [], dock: false }));
 await p.waitForTimeout(9000);

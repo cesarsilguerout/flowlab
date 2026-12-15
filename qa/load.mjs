@@ -1,8 +1,8 @@
-/** First-visit load without forced quality: which tier is chosen, coach marks, adapted frame time, outside requests. Usage: node qa/load.mjs [url] */
+/** First-visit load without forced quality: which tier is chosen, coach marks, adapted frame time, outside requests. Usage: node qa/load.mjs [url] [dark|light] */
 import { chromium } from 'playwright-core';
 const url = process.argv[2] ?? 'http://localhost:5198';
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
-const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: process.argv[3] ?? 'dark' });
 const logs = [], out = [];
 p.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()));
 p.on('pageerror', (e) => logs.push(e.message));

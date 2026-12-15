@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { AnimatePresence, motion } from 'framer-motion';
 import { Icon } from './icons';
 import { uiTransition } from '@/design/easing';
+import { setTheme, useTheme } from '@/design/theme';
 
 export function Range({ value, min, max, step, log, label, valueText, onChange, onStart, onEnd }: {
   value: number; min: number; max: number; step: number; log?: boolean; label: string; valueText?: string;
@@ -62,10 +63,10 @@ export function Select<T extends string>({ value, options, onChange, label, up, 
         {open && (
           <motion.ul
             role="listbox" aria-label={label} initial={{ opacity: 0, y: up ? 6 : -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: up ? 4 : -4, scale: 0.98 }} transition={uiTransition()}
-            className={`panel scroll absolute z-50 max-h-[60vh] min-w-full overflow-auto p-1.5 ${up ? 'bottom-full mb-2' : 'top-full mt-2'} ${align === 'right' ? 'right-0' : 'left-0'}`} style={{ background: 'rgba(12,17,29,0.94)' }}
+            className={`panel scroll absolute z-50 max-h-[60vh] min-w-full overflow-auto p-1.5 ${up ? 'bottom-full mb-2' : 'top-full mt-2'} ${align === 'right' ? 'right-0' : 'left-0'}`} style={{ background: 'rgb(var(--pop) / 0.94)' }}
           >
             {options.map((o, i) => (
-              <li key={o.id} id={`${id}-${i}`} role="option" aria-selected={o.id === value} className="ctl w-full cursor-pointer !justify-start" style={i === cur ? { background: 'rgba(255,255,255,0.07)', color: 'var(--ink)' } : undefined}
+              <li key={o.id} id={`${id}-${i}`} role="option" aria-selected={o.id === value} className="ctl w-full cursor-pointer !justify-start" style={i === cur ? { background: 'rgb(var(--tint) / 0.07)', color: 'var(--ink)' } : undefined}
                 onPointerEnter={() => setCur(i)} onClick={() => { onChange(o.id); setOpen(false); }}>
                 <span>{o.label}</span>{o.sub && <span className="ml-auto pl-5 text-[12px] text-faint">{o.sub}</span>}
               </li>
@@ -80,22 +81,33 @@ export function Select<T extends string>({ value, options, onChange, label, up, 
 export function Segmented<T extends string>({ value, options, onChange, label, size = 'md' }: { value: T; options: Opt<T>[]; onChange: (v: T) => void; label: string; size?: 'sm' | 'md' }) {
   const id = useId();
   return (
-    <div role="radiogroup" aria-label={label} className="relative flex rounded-ctl bg-white/[0.04] p-[3px]">
+    <div role="radiogroup" aria-label={label} className="relative flex rounded-ctl bg-tint/[0.04] p-[3px]">
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={o.id === value} onClick={() => onChange(o.id)}
           className={`relative flex-1 whitespace-nowrap rounded-[9px] px-2.5 transition-colors ${size === 'sm' ? 'text-[12px]' : ''} ${o.id === value ? 'text-ink' : 'text-mute hover:text-ink'}`} style={{ minHeight: 'calc(var(--hit) - 6px)' }}>
-          {o.id === value && <motion.span layoutId={id} transition={uiTransition()} className="absolute inset-0 rounded-[9px] bg-accent/[0.14] shadow-[inset_0_0_0_1px_rgba(94,225,255,0.28)]" />}
+          {o.id === value && <motion.span layoutId={id} transition={uiTransition()} className="absolute inset-0 rounded-[9px] bg-accent/[0.14] shadow-[inset_0_0_0_1px_rgb(var(--accent-rgb)/0.28)]" />}
           <span className="relative">{o.label}</span>
         </button>
       ))}
     </div>
   );
 }
+/** Light or dark. The knob carries the icon of the look that is on. */
+export function ThemeSwitch({ className = '' }: { className?: string }) {
+  const on = useTheme((s) => s.theme === 'light');
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label="Light mode" title={on ? 'Switch to dark mode' : 'Switch to light mode'} onClick={() => setTheme(on ? 'dark' : 'light')} className={`ctl shrink-0 !bg-transparent !px-[4px] !shadow-none hover:!bg-tint/[0.06] ${className}`}>
+      <span className="relative h-[24px] w-[42px] rounded-full bg-tint/[0.14]">
+        <motion.span className="absolute top-[2px] grid h-5 w-5 place-items-center rounded-full bg-white text-[#12202f] shadow" animate={{ left: on ? 20 : 2 }} transition={uiTransition()} initial={false}><Icon name={on ? 'sun' : 'moon'} size={14} /></motion.span>
+      </span>
+    </button>
+  );
+}
 export function Toggle({ on, onChange, children, label }: { on: boolean; onChange: (v: boolean) => void; children: ReactNode; label: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="ctl !bg-transparent !shadow-none hover:!bg-white/[0.06]">
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="ctl !bg-transparent !shadow-none hover:!bg-tint/[0.06]">
       <span>{children}</span>
-      <span className="relative h-[20px] w-[34px] rounded-full transition-colors" style={{ background: on ? 'var(--accent)' : 'rgba(255,255,255,0.16)' }}>
+      <span className="relative h-[20px] w-[34px] rounded-full transition-colors" style={{ background: on ? 'var(--accent)' : 'rgb(var(--tint) / 0.16)' }}>
         <motion.span className="absolute top-[2px] h-4 w-4 rounded-full bg-white shadow" animate={{ left: on ? 16 : 2 }} transition={uiTransition()} initial={false} />
       </span>
     </button>

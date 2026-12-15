@@ -111,12 +111,12 @@ function Valve({ e, i }: { e: EdgeSpec; i: number }) {
   });
   return (
     <group ref={g}>
-      <mesh geometry={body} material={glass} scale={[0.92, 1, 1]} renderOrder={6} {...hoverProps(e.id)} onClick={(ev) => pick(ev, { type: 'edge', id: e.id })} />
+      <mesh castShadow geometry={body} material={glass} scale={[0.92, 1, 1]} renderOrder={6} {...hoverProps(e.id)} onClick={(ev) => pick(ev, { type: 'edge', id: e.id })} />
       <mesh ref={disc} geometry={gate} material={steel} rotation={[0, 0, Math.PI / 2]} raycast={() => null} />
-      <mesh geometry={bonnet} material={metal} position={[0, 1.4, 0]} raycast={() => null} />
-      <mesh ref={stemRef} geometry={stem} material={steel} raycast={() => null} />
+      <mesh castShadow geometry={bonnet} material={metal} position={[0, 1.4, 0]} raycast={() => null} />
+      <mesh ref={stemRef} castShadow geometry={stem} material={steel} raycast={() => null} />
       <group ref={wheel}>
-        <mesh geometry={wheelRim} material={metal} rotation={[Math.PI / 2, 0, 0]} raycast={() => null} />
+        <mesh castShadow geometry={wheelRim} material={metal} rotation={[Math.PI / 2, 0, 0]} raycast={() => null} />
         <mesh geometry={spoke} material={steel} rotation={[Math.PI / 2, 0, 0]} raycast={() => null} />
         <mesh geometry={spoke} material={steel} rotation={[0, 0, Math.PI / 2]} raycast={() => null} />
         <mesh geometry={hubG} material={metal} raycast={() => null} />
@@ -155,7 +155,7 @@ function Pump({ e, i }: { e: EdgeSpec; i: number }) {
   });
   return (
     <group ref={g}>
-      <mesh geometry={volute} material={glass} rotation={[Math.PI / 2, 0, 0]} renderOrder={6} {...hoverProps(e.id)} onClick={(ev) => pick(ev, { type: 'edge', id: e.id })} />
+      <mesh castShadow geometry={volute} material={glass} rotation={[Math.PI / 2, 0, 0]} renderOrder={6} {...hoverProps(e.id)} onClick={(ev) => pick(ev, { type: 'edge', id: e.id })} />
       <mesh geometry={voluteRing} material={metal} position={[0, 0, 0.85]} raycast={() => null} />
       <mesh geometry={voluteRing} material={metal} position={[0, 0, -0.85]} raycast={() => null} />
       <group ref={imp}>
@@ -166,12 +166,12 @@ function Pump({ e, i }: { e: EdgeSpec; i: number }) {
         ))}
         <mesh geometry={hubCore} material={accentMat} rotation={[Math.PI / 2, 0, 0]} raycast={() => null} />
       </group>
-      <mesh geometry={motor} material={darkMetal} position={[0, 0, -2.1]} rotation={[Math.PI / 2, 0, 0]} raycast={() => null} />
-      <mesh geometry={foot} material={darkMetal} position={[0, -2.55, -0.5]} raycast={() => null} />
+      <mesh castShadow geometry={motor} material={darkMetal} position={[0, 0, -2.1]} rotation={[Math.PI / 2, 0, 0]} raycast={() => null} />
+      <mesh castShadow geometry={foot} material={darkMetal} position={[0, -2.55, -0.5]} raycast={() => null} />
       <group position={[0, 2.95, 0]}>
         <mesh geometry={arcG} material={accentMat} rotation={[-Math.PI / 2, 0, -Math.PI / 4]} position={[0, -0.12, 0]} raycast={() => null} />
         <group ref={knob}>
-          <mesh geometry={knobG} material={metal} onPointerDown={down} {...hoverProps(e.id)} />
+          <mesh castShadow geometry={knobG} material={metal} onPointerDown={down} {...hoverProps(e.id)} />
           <mesh geometry={tick} material={accentMat} position={[0, 0.27, -0.5]} raycast={() => null} />
         </group>
       </group>

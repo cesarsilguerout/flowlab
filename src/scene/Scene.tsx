@@ -8,7 +8,8 @@ import { FLUIDS } from '@/solver/fluids';
 import { approach, prefersReduced, smooth } from '@/design/easing';
 import { get, setS, useStore } from '@/ui/store';
 import { stageNow, removeStage, select, useStages, type Stage } from './engine';
-import { Ctx, makeUni } from './ctx';
+import { Ctx, makeUni, tintOf } from './ctx';
+import { useTheme } from '@/design/theme';
 import { Studio } from './components/Environment';
 import { Pipes } from './components/Pipes';
 import { Vessels } from './components/Vessels';
@@ -47,7 +48,7 @@ function StageView({ stage }: { stage: Stage }) {
     const L = s.layers;
     const on: [string, boolean][] = [['uLP', L.pressure], ['uLV', L.velocity], ['uLVec', L.vectors], ['uLD', L.density], ['uLG', L.gradients], ['uLH', L.heads], ['uLS', L.streamlines]];
     for (const [k, v] of on) u[k].value = approach(u[k].value, v ? 1 : 0, 0.083, dt);
-    const tint = FLUIDS[live.spec.fluid].tint;
+    const tint = tintOf(live.spec.fluid, FLUIDS[live.spec.fluid].tint);
     (u.uTint.value as THREE.Color).lerp(TMP.set(tint), 1 - Math.exp(-dt / 0.2));
   }, -10);
   return (
@@ -161,6 +162,14 @@ function Quality() {
 function Effects() {
   const tier = useStore((s) => s.tier);
   const ao = tier === 'high';
+  const light = useTheme((s) => s.theme === 'light');
+  // A bright set has nothing to bloom, and a neutral curve keeps its whites and the colour scales true.
+  if (light) return (
+    <EffectComposer key={`${tier}-light`} multisampling={tier === 'low' ? 0 : tier === 'mid' ? 2 : 4} enableNormalPass={false}>
+      {ao ? <N8AO halfRes aoRadius={0.6} intensity={1.6} distanceFalloff={0.6} color="#2a3f5c" quality="performance" /> : <></>}
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+    </EffectComposer>
+  );
   return (
     <EffectComposer key={tier} multisampling={tier === 'low' ? 0 : tier === 'mid' ? 2 : 4} enableNormalPass={false}>
       {ao ? <N8AO halfRes aoRadius={0.5} intensity={1.3} distanceFalloff={0.6} color="black" quality="performance" /> : <></>}
@@ -178,6 +187,7 @@ export function Scene() {
   return (
     <Canvas
       className="!fixed !inset-0"
+      shadows={{ type: THREE.PCFShadowMap }}
       dpr={tier === 'high' ? [1, 1.75] : tier === 'mid' ? [1, 1.35] : 1}
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
       camera={{ fov: 34, near: 0.1, far: 140, position: [3, 3, 12] }}

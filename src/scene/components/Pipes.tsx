@@ -8,6 +8,7 @@ import { PATHN } from '../layout';
 import { get, setS } from '@/ui/store';
 import { pick } from '../engine';
 import { approach } from '@/design/easing';
+import { day } from '@/design/theme';
 
 const R = 22;
 
@@ -82,6 +83,7 @@ function PipeMesh({ e, i }: { e: EdgeSpec; i: number }) {
     glass.userData.fade.value = uni.uFade.value;
     const dry = live.e(i, E.dry);
     fill.uniforms.uDry.value = shell.uniforms.uDry.value = dry;
+    shell.blending = day.value > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;
     const s = get();
     const isSel = s.sel?.id === e.id, isHov = s.hover?.id === e.id;
     if (isSel && !wasSel.current) pulse.current = -0.2;
@@ -102,7 +104,7 @@ function PipeMesh({ e, i }: { e: EdgeSpec; i: number }) {
   return (
     <group>
       <mesh geometry={geo} material={fill} renderOrder={2} frustumCulled={false} raycast={() => null} />
-      <mesh geometry={geo} material={glass} renderOrder={6} frustumCulled={false} {...on} />
+      <mesh castShadow geometry={geo} material={glass} renderOrder={6} frustumCulled={false} {...on} />
       <mesh ref={shellRef} geometry={geo} material={shell} renderOrder={7} frustumCulled={false} raycast={() => null} />
     </group>
   );

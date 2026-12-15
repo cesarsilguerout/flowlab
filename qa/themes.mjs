@@ -1,0 +1,41 @@
+/** Less common looks in both themes: layers, fluids, cavitation, build mode, cards. Usage: node qa/themes.mjs [--url http://localhost:5198] [--theme light|dark] [--tier mid] */
+import { chromium } from 'playwright-core';
+import { mkdirSync } from 'node:fs';
+const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
+const url = arg('url', 'http://localhost:5198'), theme = arg('theme', 'light'), tier = arg('tier', 'mid');
+mkdirSync('qa/out', { recursive: true });
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
+const logs = [];
+const open = async (preset) => {
+  const p = await ctx.newPage();
+  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text().slice(0, 200)));
+  p.on('pageerror', (e) => logs.push(e.message));
+  await p.goto(`${url}/?preset=${preset}&tier=${tier}&nocoach`); await p.waitForTimeout(6000);
+  return p;
+};
+const layers = (p, ...on) => p.evaluate((ids) => { const s = window.__flow.store(); window.__flow.set({ toast: null, layers: Object.fromEntries(Object.keys(s.layers).map((k) => [k, ids.includes(k)])) }); }, on);
+const fluid = (p, f) => p.evaluate((x) => { const s = window.__flow.store(); window.__flow.push({ ...s.spec, fluid: x }); }, f);
+const shot = async (p, n) => { await p.waitForTimeout(1500); await p.screenshot({ path: `qa/out/${theme}-${n}.png` }); };
+let p = await open('venturi');
+await layers(p); await shot(p, 'plain');
+await layers(p, 'vectors'); await shot(p, 'vectors');
+await layers(p, 'gradients', 'velocity'); await shot(p, 'gradients');
+await layers(p, 'density'); await shot(p, 'density');
+await layers(p);
+for (const f of ['oil', 'glycerin', 'mercury']) { await fluid(p, f); await shot(p, f); }
+await fluid(p, 'water'); await layers(p, 'pressure', 'velocity');
+await p.evaluate(() => window.__flow.edit('throat', 'D', 0.04)); await p.waitForTimeout(2500); await shot(p, 'cavitation');
+await p.close();
+p = await open('drain');
+await p.evaluate(() => window.__flow.select({ type: 'edge', id: 'tail' })); await p.waitForTimeout(1500); await shot(p, 'selected');
+await p.evaluate(() => window.__flow.select(null)); await p.getByRole('button', { name: /Show the math/ }).first().click(); await shot(p, 'math');
+await p.keyboard.press('Escape');
+await p.getByRole('button', { name: /^Preset/ }).click(); await shot(p, 'menu');
+await p.getByRole('option', { name: 'Build your own' }).click(); await p.waitForTimeout(3500);
+const bar = p.getByRole('toolbar', { name: 'Build' });
+await bar.getByRole('button', { name: 'Reservoir' }).click(); await p.mouse.move(700, 520); await shot(p, 'placing');
+await bar.getByRole('button', { name: 'Connect' }).click(); await shot(p, 'connect');
+await p.close();
+console.log(JSON.stringify([...new Set(logs)]));
+await b.close();
