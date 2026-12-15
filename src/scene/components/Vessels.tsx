@@ -77,7 +77,7 @@ function Vessel({ n, i }: { n: NodeSpec; i: number }) {
     if (glassM.current) { glassM.current.scale.set(r, H, r); glassM.current.position.y = H / 2; }
     if (rimT.current) { rimT.current.scale.setScalar(Math.max(r * rv, 1e-4)); rimT.current.position.y = H; }
     const w = (round ? r * 1.03 : r * 2.04) * rv + 1e-4;
-    if (base.current) { base.current.scale.set(w, 0.07, w); base.current.position.y = -0.035; }
+    if (base.current) { base.current.scale.set(w, 0.07, w); base.current.position.y = -0.047; }
     if (legs.current) {
       const y = Math.max(live.nodePos[i].y - 0.07, 0.001);
       legs.current.visible = y > 0.15;

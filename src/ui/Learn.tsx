@@ -120,7 +120,7 @@ export function LearnLayer() {
 
 const STEPS: { text: string; style: React.CSSProperties }[] = [
   { text: 'Grab the handwheel on the valve and turn it. Drag empty space to orbit.', style: { left: 188, top: '34%' } },
-  { text: 'Switch layers here to color pressure, trace speed, or draw the energy lines.', style: { left: 188, top: 24 } },
+  { text: 'Switch layers here to color pressure, trace speed, or draw the energy lines.', style: { left: 188, top: 92 } },
   { text: 'Drag a pin along any pipe to read it. The Σ button shows the math.', style: { right: 16, top: 76 } },
   { text: 'Hover a chart to light up the matching spot in the scene.', style: { left: '30%', bottom: 232 } },
 ];

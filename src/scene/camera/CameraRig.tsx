@@ -16,7 +16,7 @@ const JET_V = 2.8;
 function safeRect(w: number, h: number) {
   const s = get();
   const narrow = w < 900;
-  return { l: narrow ? 24 : 200, r: w >= 700 && s.sel ? 316 : narrow ? 24 : 120, t: narrow ? 150 : s.building || s.challenge ? 168 : 108, b: w < 700 ? 40 : s.dock ? 262 : 92 };
+  return { l: narrow ? 56 : 200, r: w >= 700 && s.sel ? 316 : narrow ? 24 : 120, t: narrow ? 150 : s.building || s.challenge ? 168 : 108, b: w < 700 ? 40 : s.dock ? 262 : 92 };
 }
 
 export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vector3> }) {
