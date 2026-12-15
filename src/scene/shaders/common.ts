@@ -258,8 +258,8 @@ void main(){
   float z = stn(e, 0.0, s).y; vec4 h = stn(e, 2.0, s);
   float egl = (z + (h.z - z) * uHS - uOy) * uS, hgl = (z + (h.w - z) * uHS - uOy) * uS;
   vec3 p = c.xyz;
-  if (aK.w < 0.5) { p.y = hgl; p += B * aK.z * 0.075; }
-  else if (aK.w < 1.5) { p.y = egl; p += B * aK.z * 0.075; }
+  if (aK.w < 0.5) { p.y = hgl; p += B * aK.z * 0.075 * mix(0.35, 1.0, smoothstep(0.0, 0.4, uHS)); }
+  else if (aK.w < 1.5) { p.y = egl; p += B * aK.z * 0.075 * mix(0.35, 1.0, smoothstep(0.0, 0.4, uHS)); }
   else if (aK.w < 2.5) p.y = mix(hgl, egl, aV);
   else p.y = mix(c.y + c.w, hgl, aV);
   p.y = mix(c.y, p.y, uReveal);
@@ -268,12 +268,13 @@ void main(){
 }`;
 export const HEAD_FRAG = /* glsl */ `
 ${COMMON}
+uniform float uHS;
 varying float vKind; varying float vS; varying float vT;
 void main(){
   vec3 hg = vec3(0.37, 0.88, 1.0), eg = vec3(1.0, 0.72, 0.34);
   vec3 c = vKind < 0.5 ? hg : vKind < 1.5 ? eg : mix(hg, eg, vT);
   float a = vKind < 1.5 ? 0.85 : vKind < 2.5 ? 0.14 : 0.2 * (0.3 + 0.7 * step(0.5, fract(vT * 14.0)));
-  gl_FragColor = vec4(c * (vKind < 1.5 ? 1.15 : 0.8), a * uLH * uFade);
+  gl_FragColor = vec4(c * (vKind < 1.5 ? mix(0.6, 1.15, smoothstep(0.0, 0.4, uHS)) : 0.8), a * uLH * uFade);
 }`;
 
 export const STREAM_VERT = /* glsl */ `

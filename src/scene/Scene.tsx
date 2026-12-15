@@ -73,7 +73,7 @@ function StageView({ stage }: { stage: Stage }) {
 }
 const TMP = new THREE.Color();
 
-const pts: [number, number][] = Array.from({ length: 288 }, () => [-1e4, -1e4]);
+const pts: [number, number][] = Array.from({ length: 380 }, () => [-1e4, -1e4]);
 /** Screen positions spread evenly along the flow path. */
 function pipePoints(camera: THREE.Camera, w: number, h: number) {
   const st = stageNow(), path = get().preset.flowPath;
@@ -100,6 +100,20 @@ function pipePoints(camera: THREE.Camera, w: number, h: number) {
       // The choking badge hangs below the throat.
       if (l.spec.gas && Math.abs(at - 0.4) < 0.06) for (const off of [-60, -20, 20, 60]) { PP.copy(l.posAt(i, at)); PP.y -= l.rOf(l.at(i, at, C.D)); PP.x += st.x; put(34); if (k) pts[k - 1][0] += off; }
     }
+  }
+  // Vessels and machines count too, so a card does not sit on the part it describes.
+  if (st) {
+    const l = st.live;
+    l.spec.nodes.forEach((n, i) => {
+      if (n.kind !== 'tank' && n.kind !== 'reservoir') return;
+      const r = Math.sqrt((n.area ?? 0.3) / Math.PI) * l.view.S, H = (n.height ?? 1) * l.view.S;
+      for (const y of [0.15, 0.5, 0.85]) for (const x of [-0.7, 0, 0.7]) { PP.copy(l.nodePos[i]); PP.x += st.x + x * r; PP.y += y * H; put(); }
+    });
+    l.spec.edges.forEach((e, i) => {
+      if (e.kind !== 'pump' && e.kind !== 'valve') return;
+      const r = l.rOf(l.at(i, 0.5, C.D));
+      for (const y of [-2, 0, 2, 4]) { PP.copy(l.posAt(i, 0.5)); PP.x += st.x; PP.y += y * r; put(); }
+    });
   }
   while (k < pts.length) { pts[k][0] = -1e4; pts[k++][1] = -1e4; }
   return pts;

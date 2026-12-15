@@ -14,10 +14,13 @@ import { Plot, type Frame, type Line } from './Plot';
 const PH = 152;
 const hold = (f: number | null) => { if (useStore.getState().scrub !== f) setS({ scrub: f }); };
 
-/** Eases axis limits so charts never jump when the range changes. */
+/** Eases axis limits while a system changes, and starts fresh for a new system. */
 function useSpan() {
   const r = useRef<[number, number] | null>(null);
+  const owner = useRef<unknown>(null);
   return (lo: number, hi: number, pad = 0.08): [number, number] => {
+    const l = liveNow();
+    if (owner.current !== l) { owner.current = l; r.current = null; }
     if (!Number.isFinite(lo) || !Number.isFinite(hi)) return r.current ?? [0, 1];
     let a = lo, b = hi;
     if (b - a < 1e-9 + Math.abs(b) * 1e-3) { const m = Math.max(Math.abs(b) * 0.05, 1e-3); a -= m; b += m; }

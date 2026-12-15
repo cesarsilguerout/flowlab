@@ -30,7 +30,7 @@ function LegendFor({ id }: { id: LayerId }) {
     return (
       <>
         <Bar map="velocity" lo={<span className="num">0</span>} hi={<Num digits={1} kind="velocity" get={() => liveNow()?.vMax ?? NaN} />} />
-        <div className="mt-0.5 flex justify-between text-[11px]"><span className="text-mute">Visual speed</span><span className="num">{f < 0.02 ? `${(f * 100).toFixed(2)} %` : `${f.toFixed(2)}×`}</span></div>
+        <div className="mt-0.5 flex justify-between text-[11px]"><span className="text-mute">Visual speed</span><span className="num">{f < 0.02 ? `1/${Math.round(1 / f)}×` : `${f.toFixed(2)}×`}</span></div>
         <div className="-mb-2 -mt-3"><Range label="Visual speed, display only" log min={0.2} max={4} step={0.1} value={vs} onChange={(x) => setS({ visualSpeed: x })} /></div>
       </>
     );

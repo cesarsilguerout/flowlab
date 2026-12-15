@@ -3,20 +3,49 @@
 Resume line: **"Read PROGRESS.md and continue from Next"**
 
 ## Done
-- Section A: settings, subagents, scaffold, git.
+- **Section A** settings, subagents, scaffold, git.
+- **M1 Foundation** 1D solver in a worker, tokens, colormaps, units.
+- **M2 Hero scene** draining tank, glass pipes, water, jet, handwheel, adaptive quality.
+- **M3 Venturi and layers** pressure, velocity, vectors, density, gradients, HGL/EGL, streamlines, cavitation and regime badges.
+- **M4 Charts, pins, toasts** synced dock charts with hover scrub, up to four pins, insight toasts.
+- **M5 Presets 3 to 6** two tanks, pump and branches, siphon, battery loop, with camera flights between them.
+- **M6 Learning** predict mode, live math, three challenges.
+- **M7 Nozzle and reach** supersonic nozzle, SI/US, reduced motion, tablet layout, 44 px targets, coach marks.
+- **M8 Build mode** snap grid, auto-routed pipes with elbow losses, undo/redo, local save, JSON export.
+- **M9 Release** production build, share image, README, final QA.
 
 ## Next
-- M1: solver and tests (`solver-engineer`), tokens, colormaps.
+- Measure on a MacBook Air M4 (see Known limitations).
+- Optional: importing an exported JSON system. Export exists, import does not, and the spec asked only for export.
+
+## How it was verified
+- `npm test`: solver against closed forms and handbook values, 5,000 random networks, mass balance, plus all presets and whether the challenges can be won.
+- `node qa/interact.mjs --url <server>`: handwheel, pins, scrub, math, pause/reset, predict, seven flights, the 2 L/s challenge, build mode, reduced motion, touch, console, outside requests.
+- `node qa/load.mjs`: first visit with automatic quality, coach marks, second visit.
+- `node qa/shoot.mjs --perf`: screenshots and frame times.
+
+## Decisions
+- Node.js was missing. The official Node 26.15.0 zip (SHA-256 checked) lives in `~/.local/nodejs`, with `node/npm/npx` shims in `~/.local/bin`. No system settings were changed.
+- `solver-engineer` and `visual-qa` could not be launched by name in the building session, so general agents with the same model, effort and role file did that work.
+- `visual-qa` ran twice (after M5 and at M9), not after every milestone. Features were written ahead and verified in groups, so M2 to M5 and M7 to M8 share commits.
+- One station atlas texture (a band per pipe), so all particles draw in one call.
+- Particles advance in the mass coordinate ∫ρA ds, so speed-up in a throat follows from continuity.
+- Glass is a custom Fresnel material. Real transmission hides transparent water behind it.
+- Quality tiers: high (20,000 particles, mirror floor, SSAO), mid (20,000, neither), low (5,000).
+- Shader info logs are off in production only. N8AO, a third-party pass, logs a harmless X3595 driver note at tier high in development.
+- The siphon challenge asks for a 13.5 m ridge: it boils with default settings and is fixed by raising the lake.
+
+## Known limitations
+- Quasi-steady 1D: no water hammer or liquid inertia. Siphons start primed and break only when the inlet is uncovered.
+- Cavitation is flagged, not fed back into the flow, so pressure can read below absolute zero.
+- The last 2 mm in a tank drains slower than Torricelli.
+- The nozzle has no wall friction.
+- Oil vapor pressure is an order-of-magnitude value.
+- The pump impeller is drawn at 1/12 of its real speed so the blades stay readable.
+- Performance was measured only on an Intel Iris Xe laptop. There the automatic tier settles on mid. Tier high averaged 18.5 to 21.8 ms there.
+- Below 700 px wide the charts, pins menu and unit switch are hidden. The target sizes are desktop and tablet.
 
 ## Architecture
 - `solver.worker.ts` runs `Simulation` at a fixed 1/120 s sub-step and posts a transferable Float32Array frame. Layout is in `src/solver/types.ts`.
-- `src/scene/live.ts` keeps the last two frames, interpolates them once per display frame, and writes a station atlas texture (64 wide, 4 RGBA texels per station, one 4-row band per pipe). Shaders, charts and readouts all read that interpolated frame.
+- `src/scene/live.ts` keeps the last two frames, interpolates them once per display frame, and writes the atlas textures. Shaders, charts and readouts all read that frame.
 - Zustand holds only intent: spec, selection, layers, units. Live numbers never pass through React state.
-- Particles advance in the mass coordinate ∫ρA ds, so speed-up in a throat and density spacing follow from continuity.
-
-## Decisions
-- Node.js was missing. Official Node 26.15.0 zip (SHA-256 checked) lives in `~/.local/nodejs`, with `node/npm/npx` shims in `~/.local/bin`.
-- One station atlas texture (a band per pipe) instead of one texture per pipe, so all particles draw in one call.
-
-## Known issues
-- None yet.
