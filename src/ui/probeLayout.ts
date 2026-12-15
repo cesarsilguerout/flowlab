@@ -12,8 +12,8 @@ export function placeCard(id: string, x: number, y: number, vis: boolean) {
   s.x = x; s.y = y; s.vis = vis; s.seen = performance.now();
 }
 export interface Bounds { l: number; r: number; t: number; b: number }
-/** `below` prefers spots under the pipe, so cards leave the head lines clear. */
-export function layoutCards(b: Bounds, dt: number, below = false) {
+/** `below` prefers spots under the pipe, so cards leave the head lines clear. `avoid` holds screen points along the pipes. */
+export function layoutCards(b: Bounds, dt: number, below = false, avoid: [number, number][] = []) {
   const now = performance.now();
   const live = [...slots.entries()].filter(([, s]) => s.el);
   const placed: { x: number; y: number; w: number; h: number }[] = [];
@@ -28,7 +28,7 @@ export function layoutCards(b: Bounds, dt: number, below = false) {
     const w = el.offsetWidth, h = el.offsetHeight;
     const maxX = Math.max(b.l, b.r - w), maxY = Math.max(b.t, b.b - h);
     // Candidate spots around the pin; the first free one wins, above is preferred.
-    const cand = [[-w / 2, -h - 74], [26, -h - 48], [-w - 26, -h - 48], [-w / 2, 64], [44, 34], [-w - 44, 34], [60, -h / 2], [-w - 60, -h / 2], [-w / 2, -h - 190], [-w * 1.2, -h - 150], [w * 0.2, -h - 150]];
+    const cand = [[-w / 2, -h - 74], [26, -h - 48], [-w - 26, -h - 48], [-w / 2, 64], [44, 34], [-w - 44, 34], [60, -h / 2], [-w - 60, -h / 2], [-w / 2, -h - 190], [-w * 1.2, -h - 150], [w * 0.2, -h - 150], [-w - 110, 40], [110, 40], [-w - 150, -h - 40], [150, -h - 40]];
     if (below) cand.unshift(...cand.splice(3, 3));
     let best = { x: 0, y: 0, c: Infinity };
     cand.forEach(([dx, dy], k) => {
@@ -36,8 +36,10 @@ export function layoutCards(b: Bounds, dt: number, below = false) {
       let c = k * 14 + Math.hypot(tx - s.x - dx, ty - s.y - dy);
       for (const p of placed) {
         const ox = Math.min(tx + w, p.x + p.w) - Math.max(tx, p.x) + 10, oy = Math.min(ty + h, p.y + p.h) - Math.max(ty, p.y) + 10;
-        if (ox > 0 && oy > 0) c += 400 + ox * oy * 0.05;
+        if (ox > 0 && oy > 0) c += 900 + ox * oy * 0.05;
       }
+      // Pipes should stay visible; covering a stretch of one costs as much as a worse spot.
+      for (const [ax, ay] of avoid) if (ax > tx - 6 && ax < tx + w + 6 && ay > ty - 8 && ay < ty + h + 8) c += 42;
       if (s.x > tx - 14 && s.x < tx + w + 14 && s.y > ty - 14 && s.y < ty + h + 14) c += 500;
       if (!Number.isNaN(s.cx)) c += Math.min(60, Math.hypot(tx - s.cx, ty - s.cy) * 0.12);
       if (c < best.c) best = { x: tx, y: ty, c };

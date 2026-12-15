@@ -48,10 +48,10 @@ function ChallengeCard({ id }: { id: string }) {
   const col = st.state === 'win' ? 'var(--good)' : st.state === 'miss' ? 'var(--amber)' : 'var(--accent)';
   return (
     <motion.section initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={uiTransition()} aria-label="Challenge" aria-live="polite"
-      className="panel fixed left-1/2 top-[104px] z-20 flex w-[min(440px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 p-3" style={{ x: '-50%' }}>
+      className="panel fixed left-1/2 top-[80px] z-20 flex w-[min(440px,calc(100vw-24px))] -translate-x-1/2 items-center gap-3 p-3" style={{ x: '-50%' }}>
       <svg width="42" height="42" viewBox="0 0 42 42" className="shrink-0 -rotate-90" aria-hidden="true">
         <circle cx="21" cy="21" r={R} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="4" />
-        <motion.circle cx="21" cy="21" r={R} fill="none" stroke={col} strokeWidth="4" strokeLinecap="round" strokeDasharray={len} animate={{ strokeDashoffset: len * (1 - st.progress) }} transition={uiTransition()} />
+        <motion.circle cx="21" cy="21" r={R} fill="none" stroke={col} strokeWidth="4" strokeLinecap="round" strokeDasharray={len} initial={{ strokeDashoffset: len }} animate={{ strokeDashoffset: len * (1 - st.progress) }} transition={uiTransition()} />
       </svg>
       <div className="min-w-0 flex-1"><div className="text-ink">{c.goal}</div><div className="num text-[12px]" style={{ color: st.state === 'run' ? 'var(--mute)' : col }}>{st.state === 'win' ? `Done. ${st.line}` : st.line || ' '}</div></div>
       {st.state === 'miss' && <button type="button" className="ctl ctl-solid" onClick={() => { resetLevels(); setRun(run + 1); }}>Retry</button>}
@@ -119,9 +119,9 @@ export function LearnLayer() {
 }
 
 const STEPS: { text: string; style: React.CSSProperties }[] = [
-  { text: 'Grab the handwheel on the valve and turn it. Drag empty space to orbit.', style: { left: '50%', top: '46%', transform: 'translateX(-50%)' } },
+  { text: 'Grab the handwheel on the valve and turn it. Drag empty space to orbit.', style: { left: 188, top: '34%' } },
   { text: 'Switch layers here to color pressure, trace speed, or draw the energy lines.', style: { left: 188, top: 24 } },
-  { text: 'Drag a pin along any pipe to read it. The Σ button shows the math.', style: { left: '50%', top: '30%', transform: 'translateX(-50%)' } },
+  { text: 'Drag a pin along any pipe to read it. The Σ button shows the math.', style: { right: 16, top: 76 } },
   { text: 'Hover a chart to light up the matching spot in the scene.', style: { left: '30%', bottom: 232 } },
 ];
 export function Coach() {
@@ -159,6 +159,7 @@ const PARTS: [Exclude<Tool, null>, string, string][] = [
 export function BuildBar() {
   const on = useStore((s) => s.building);
   const b = useBuild();
+  const sel = useStore((s) => !!s.sel);
   useEffect(() => {
     if (!on) return;
     const k = (e: KeyboardEvent) => {
@@ -173,9 +174,9 @@ export function BuildBar() {
   return (
     <AnimatePresence>
       {on && (
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={uiTransition()} className="pointer-events-none fixed inset-x-0 top-[98px] z-20 flex flex-col items-center gap-2">
-          <div role="toolbar" aria-label="Build" className="panel scroll pointer-events-auto flex max-w-[calc(100vw-24px)] items-center gap-0.5 overflow-x-auto p-1.5">
-            {PARTS.map(([t, n, ic]) => <button key={t} type="button" aria-pressed={b.tool === t} className="ctl !px-2.5" onClick={() => setTool(t)}><Icon name={ic} size={18} /><span className="max-[1279px]:sr-only">{n}</span></button>)}
+        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={uiTransition()} className={`pointer-events-none fixed top-[112px] z-20 flex flex-col items-center gap-2 max-[899px]:inset-x-0 ${sel ? 'left-[186px] right-[312px]' : 'inset-x-0'}`}>
+          <div role="toolbar" aria-label="Build" className="panel scroll pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto p-1.5">
+            {PARTS.map(([t, n, ic]) => <button key={t} type="button" aria-pressed={b.tool === t} className="ctl !px-2.5" onClick={() => setTool(t)}><Icon name={ic} size={18} /><span className={sel ? 'sr-only' : 'max-[1279px]:sr-only'}>{n}</span></button>)}
             <span className="mx-1 h-6 w-px shrink-0 bg-line" />
             <button type="button" aria-pressed={b.tool === 'connect'} className="ctl !px-2.5" onClick={() => setTool('connect')}><Icon name="pipe" size={18} />Connect</button>
             <button type="button" aria-pressed={b.tool === 'move'} className="ctl !px-2.5" onClick={() => setTool('move')}><Icon name="move" size={18} />Move</button>

@@ -6,7 +6,7 @@ import { useStage, glassMaterial, revealOf, steel } from '../ctx';
 import { FILL_FRAG, SHELL_FRAG, TUBE_VERT } from '../shaders/common';
 import { PATHN } from '../layout';
 import { get, setS } from '@/ui/store';
-import { select } from '../engine';
+import { pick } from '../engine';
 import { approach } from '@/design/easing';
 
 const R = 22;
@@ -97,7 +97,7 @@ function PipeMesh({ e, i }: { e: EdgeSpec; i: number }) {
   const on = {
     onPointerOver: (ev: ThreeEvent<PointerEvent>) => { ev.stopPropagation(); if (!stage.leaving) setS({ hover: { type: 'edge', id: e.id } }); document.body.style.cursor = 'pointer'; },
     onPointerOut: () => { if (get().hover?.id === e.id) setS({ hover: null }); document.body.style.cursor = ''; },
-    onClick: (ev: ThreeEvent<MouseEvent>) => { ev.stopPropagation(); if (ev.delta < 6 && !stage.leaving) select({ type: 'edge', id: e.id }); },
+    onClick: (ev: ThreeEvent<MouseEvent>) => { if (!stage.leaving) pick(ev, { type: 'edge', id: e.id }); },
   };
   return (
     <group>

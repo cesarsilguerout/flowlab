@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import type { EdgeSpec, NetSpec, NodeKind, NodeSpec, Vec3 } from '@/solver/types';
 import type { Preset, View } from '@/presets';
 import { elbowStations, withLayout } from '@/scene/layout';
-import { loadAs, remount, select, useStages } from '@/scene/engine';
+import { loadAs, remount, select, tools, useStages } from '@/scene/engine';
 import { MAXE } from '@/scene/live';
 import { get, setS } from '@/ui/store';
 
@@ -154,6 +154,13 @@ export function clickPort(id: string) {
   const pid = uid(s, 'pipe');
   apply({ ...s, edges: [...s.edges, { id: pid, kind: 'pipe', label: `Pipe ${pid.slice(4)}`, from: a, to: id, L: 0, D1: 0.05, D2: 0.05, eps: 0.000045, K: 0.1 }] });
 }
+tools.claim = (sel) => {
+  const t = useBuild.getState().tool;
+  if (!get().building || !t) return false;
+  // The whole vessel counts as its port.
+  if (t === 'connect' && sel.type === 'node') clickPort(sel.id);
+  return true;
+};
 export function removePart(id: string) {
   const s = get().spec;
   const gone = new Set([id]);

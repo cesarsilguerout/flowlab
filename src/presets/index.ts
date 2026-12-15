@@ -169,7 +169,7 @@ const siphon: Preset = {
     ],
   }),
   view: { S: 0.52, dEx: 4.5, headScale: 1, origin: [1, 0, 0], dir: [0.2, 0.14, 1] },
-  flowPath: ['siphon'], probes: [{ edge: 'siphon', s: 0.42 }, { edge: 'siphon', s: 0.93 }], fluids: LIQUIDS,
+  flowPath: ['siphon'], probes: [{ edge: 'siphon', s: 0.1 }, { edge: 'siphon', s: 0.5 }], fluids: LIQUIDS,
   layers: ['pressure', 'velocity', 'heads'],
   ranges: { 'siphon.ridge': [6.4, 14], 'siphon.D': [0.05, 0.16], 'siphon.L': [20, 60], 'lake.elev': [1, 4], 'out.elev': [0.3, 1.2] },
 };

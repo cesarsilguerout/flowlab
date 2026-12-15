@@ -14,6 +14,7 @@ export function TopBar() {
   const playing = useStore((s) => s.playing);
   const ts = useStore((s) => s.timeScale);
   const hint = useStore((s) => s.preset.hint);
+  const busy = useStore((s) => !!s.challenge);
   return (
     <motion.header {...enter(0.1, 0, -18)} className="pointer-events-none fixed inset-x-0 top-4 z-30 flex flex-col items-center gap-2 px-3 max-[899px]:top-3">
       <div className="panel pointer-events-auto flex items-center gap-1 p-1.5" role="toolbar" aria-label="Simulation">
@@ -28,7 +29,7 @@ export function TopBar() {
           <span className="num w-[5ch] text-right text-ink">{ts.toFixed(1)}×</span>
         </label>
       </div>
-      <motion.p key={id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.5 }} className="m-0 max-w-[min(90vw,560px)] text-center text-[13px] text-mute [text-shadow:0_1px_8px_#07090f]">{hint}</motion.p>
+      <motion.p key={id} aria-hidden={busy} initial={{ opacity: 0 }} animate={{ opacity: busy ? 0 : 1 }} transition={{ duration: 0.25, delay: busy ? 0 : 0.4 }} className="m-0 max-w-[min(90vw,560px)] text-center text-[13px] text-mute [text-shadow:0_1px_8px_#07090f]">{hint}</motion.p>
     </motion.header>
   );
 }

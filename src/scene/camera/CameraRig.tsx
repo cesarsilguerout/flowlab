@@ -13,7 +13,7 @@ interface Fly { t: number; dur: number; p0: THREE.Vector3; p1: THREE.Vector3; t0
 function safeRect(w: number, h: number) {
   const s = get();
   const narrow = w < 900;
-  return { l: narrow ? 24 : 200, r: narrow ? 24 : s.sel ? 316 : 120, t: narrow ? 150 : s.building ? 150 : 108, b: s.dock ? 262 : 92 };
+  return { l: narrow ? 24 : 200, r: narrow ? 24 : s.sel ? 316 : 120, t: narrow ? 150 : s.building || s.challenge ? 168 : 108, b: s.dock ? 262 : 92 };
 }
 
 export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vector3> }) {
@@ -23,6 +23,10 @@ export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vec
   const fly = useRef<Fly | null>(null);
   const idle = useRef(0);
   const off = useRef({ x: 0, y: 0 });
+  /** Last automatic framing and the size of the system it was made for. Cleared once the user takes the camera. */
+  const auto = useRef<{ run: () => void; sig: number[] } | null>(null);
+  const settle = useRef(0);
+  const measure = useRef<() => number[]>(() => []);
   const V = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3() }), []);
 
   useEffect(() => {
@@ -75,11 +79,16 @@ export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vec
       if (!pts.length) pts.push(new THREE.Vector3(x - 3, 0, 0), new THREE.Vector3(x + 3, 2.5, 0));
       return pts;
     };
+    measure.current = () => {
+      const b = new THREE.Box3().setFromPoints(extent());
+      return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z];
+    };
     cam.fitAll = (ms = 1100) => {
       const st = stageNow();
       if (!st) return;
       const f = fit(extent(), new THREE.Vector3(...st.live.view.dir), 1.06, 4);
       go(f.pos, f.tgt, ms);
+      auto.current = { run: () => cam.fitAll(1000), sig: measure.current() };
     };
     cam.focus = (sel, s = 0.5) => {
       const st = stageNow(), live = liveNow();
@@ -106,8 +115,27 @@ export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vec
       const f = fit(pts, dir, 1.25, 4.6);
       // Never closer than a comfortable framing, never farther than the whole system.
       const dAll = all.pos.distanceTo(all.tgt);
-      const d = Math.min(Math.max(f.pos.distanceTo(f.tgt), dAll * 0.5), dAll);
-      go(f.tgt.clone().addScaledVector(dir, d), f.tgt, 1100);
+      const d = Math.min(Math.max(f.pos.distanceTo(f.tgt), dAll * (st.live.spec.gas ? 1 : 0.72)), dAll);
+      // Keep the neighbours in view: look between the part and the middle of the system.
+      const tgt = f.tgt.clone().lerp(all.tgt, Math.min(1, Math.max(0, (d / dAll - 0.55) * 1.6)));
+      go(tgt.clone().addScaledVector(dir, d), tgt, 1100);
+      auto.current = { run: () => cam.focus(sel, s), sig: measure.current() };
+    };
+    const px = (q: THREE.Vector3, x: number): [number, number] => {
+      const p = q.clone();
+      p.x += x;
+      p.project(camera);
+      return [((p.x + 1) / 2) * size.width, ((1 - p.y) / 2) * size.height];
+    };
+    cam.screen = (edge, s) => {
+      const st = stageNow();
+      if (!st) return [0, 0];
+      return px(st.live.posAt(st.live.eIdx(edge), s), st.x);
+    };
+    cam.pose = () => ({ dist: controls.current?.distance ?? 0, turn: controls.current?.azimuthAngle ?? 0 });
+    cam.node = (id) => {
+      const st = stageNow();
+      return st ? px(st.live.nodePos[st.live.nIdx(id)], st.x) : [0, 0];
     };
     const first = !cam.ready;
     cam.ready = true;
@@ -115,7 +143,8 @@ export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vec
   }, [camera, size, V]);
 
   const dock = useStore((s) => s.dock);
-  useEffect(() => { if (cam.ready && !get().sel) cam.fitAll(900); }, [dock, size.width, size.height]);
+  const busy = useStore((s) => !!s.challenge);
+  useEffect(() => { if (cam.ready && !get().sel) cam.fitAll(900); }, [dock, busy, size.width, size.height]);
 
   useFrame((_, dtRaw) => {
     const c = controls.current;
@@ -133,6 +162,14 @@ export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vec
       idle.current = 0;
     } else {
       idle.current += dt;
+      // When an edit moves or stretches the system, reframe it once the edit has settled.
+      settle.current += dt;
+      if (settle.current > 0.5 && auto.current && !get().ghost && !get().building) {
+        settle.current = 0;
+        const now = measure.current(), was = auto.current.sig;
+        const span = Math.max(now[3] - now[0], now[4] - now[1], 1);
+        if (now.some((v, i) => Math.abs(v - was[i]) > span * 0.04)) auto.current.run();
+      }
       if (idle.current > 3 && !prefersReduced() && c.enabled) {
         const ramp = Math.min(1, (idle.current - 3) / 3);
         void c.rotate(Math.cos(performance.now() / 9000) * 0.006 * dt * ramp, Math.sin(performance.now() / 7000) * 0.002 * dt * ramp, false);
@@ -147,7 +184,7 @@ export function CameraRig({ target }: { target: React.MutableRefObject<THREE.Vec
     c.getTarget(target.current);
   });
 
-  const stop = () => { fly.current = null; idle.current = 0; };
+  const stop = () => { fly.current = null; auto.current = null; idle.current = 0; };
   return (
     <CameraControls
       ref={controls} makeDefault smoothTime={0.22} draggingSmoothTime={0.1} minDistance={2.4} maxDistance={40}

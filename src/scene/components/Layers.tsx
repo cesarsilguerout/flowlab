@@ -221,7 +221,7 @@ export function Heads() {
 }
 
 export function Streamlines() {
-  const { live, uni } = useStage();
+  const { live, uni, stage } = useStage();
   const geo = useMemo(() => {
     const k: number[] = [];
     live.spec.edges.forEach((ed, e) => {
@@ -236,9 +236,13 @@ export function Streamlines() {
     g.setAttribute('aK', new THREE.Float32BufferAttribute(k, 4));
     return g;
   }, [live]);
-  const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: STREAM_VERT, fragmentShader: STREAM_FRAG, transparent: true, depthWrite: false, uniforms: uni }), [uni]);
+  const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: STREAM_VERT, fragmentShader: STREAM_FRAG, transparent: true, depthWrite: false, uniforms: { ...uni, uDr: { value: new Array<number>(32).fill(0) } } }), [uni]);
   const ref = useRef<THREE.LineSegments>(null);
-  useFrame(() => { if (ref.current) ref.current.visible = (uni.uLS.value as number) > 0.005 && live.age > 1.2; });
+  useFrame(() => {
+    // Lines grow with their pipe while the system assembles.
+    live.spec.edges.forEach((e, i) => { mat.uniforms.uDr.value[i] = revealOf(stage, e.id, 0.9); });
+    if (ref.current) ref.current.visible = (uni.uLS.value as number) > 0.005 && live.age > 0.2;
+  });
   if (!live.nE) return null;
   return <lineSegments ref={ref} geometry={geo} material={mat} frustumCulled={false} renderOrder={5} raycast={() => null} />;
 }

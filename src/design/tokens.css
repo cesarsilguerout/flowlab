@@ -16,7 +16,7 @@
   --line: rgba(255, 255, 255, 0.08);
   --hit: 40px;
 }
-@media (pointer: coarse) { :root { --hit: 44px; } }
+@media (pointer: coarse) { :root { --hit: 44px; } [role='radio'] { min-height: 44px !important; } .tiny::before { inset: -8px !important; } }
 
 html, body, #root { height: 100%; }
 body {

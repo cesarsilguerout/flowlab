@@ -279,8 +279,10 @@ void main(){
 export const STREAM_VERT = /* glsl */ `
 ${COMMON}
 attribute vec4 aK; // pipe, s, angle, radius fraction
-varying float vS; varying float vR; varying float vE;
+uniform float uDr[32];
+varying float vS; varying float vR; varying float vE; varying float vDr;
 void main(){
+  vDr = uDr[int(aK.x + 0.5)];
   vec4 c = pth(aK.x, 0.0, aK.y); vec3 N = pth(aK.x, 1.0, aK.y).xyz, B = pth(aK.x, 2.0, aK.y).xyz;
   vec3 p = c.xyz + (N * cos(aK.z) + B * sin(aK.z)) * c.w * 0.82 * aK.w;
   vS = aK.y; vR = aK.w; vE = aK.x;
@@ -288,8 +290,9 @@ void main(){
 }`;
 export const STREAM_FRAG = /* glsl */ `
 ${COMMON}
-varying float vS; varying float vR; varying float vE;
+varying float vS; varying float vR; varying float vE; varying float vDr;
 void main(){
+  if (vS > vDr) discard;
   float v = abs(stn(vE, 0.0, vS).w) / uVMax;
   gl_FragColor = vec4(cmap(1.0, 0.35 + 0.65 * v), (0.3 + 0.5 * v) * uLS * uFade * smoothstep(0.0, 0.004, v));
 }`;

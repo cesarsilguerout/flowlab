@@ -17,6 +17,10 @@ export const liveNow = () => stageNow()?.live;
 export const cam = {
   fitAll: (_ms?: number) => {},
   focus: (_sel: Sel, _s?: number) => {},
+  /** Screen position of a point on a pipe, for QA scripts. */
+  screen: (_edge: string, _s: number): [number, number] => [0, 0],
+  pose: () => ({ dist: 0, turn: 0 }),
+  node: (_id: string): [number, number] => [0, 0],
   ready: false,
 };
 
@@ -132,6 +136,14 @@ export function reset() {
 }
 export const resetLevels = () => { void api.reset(); liveNow()?.clearHistory(); };
 
+/** Build mode claims clicks while a tool is active, so parts under the pointer are not selected by accident. */
+export const tools = { claim: (_sel: Sel): boolean => false };
+/** Click on a part in the scene. */
+export function pick(ev: { stopPropagation(): void; delta: number }, sel: Sel) {
+  if (tools.claim(sel)) return;
+  ev.stopPropagation();
+  if (ev.delta < 6) select(sel);
+}
 export function select(sel: Sel | null) {
   const s = get();
   if (s.sel?.id === sel?.id) return;
@@ -140,4 +152,4 @@ export function select(sel: Sel | null) {
 }
 export { PRESETS, useStore };
 /** Used by qa/shoot.mjs to drive the app and read solver values. */
-(window as unknown as { __flow: unknown }).__flow = { select, edit, loadPreset, live: liveNow, store: get };
+(window as unknown as { __flow: unknown }).__flow = { select, edit, loadPreset, live: liveNow, store: get, cam };

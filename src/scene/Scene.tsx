@@ -7,7 +7,7 @@ import { HD, PATM } from '@/solver/types';
 import { FLUIDS } from '@/solver/fluids';
 import { approach, prefersReduced, smooth } from '@/design/easing';
 import { get, setS, useStore } from '@/ui/store';
-import { removeStage, select, useStages, type Stage } from './engine';
+import { stageNow, removeStage, select, useStages, type Stage } from './engine';
 import { Ctx, makeUni } from './ctx';
 import { Studio } from './components/Environment';
 import { Pipes } from './components/Pipes';
@@ -73,6 +73,27 @@ function StageView({ stage }: { stage: Stage }) {
 }
 const TMP = new THREE.Color();
 
+const pts: [number, number][] = Array.from({ length: 96 }, () => [-1e4, -1e4]);
+/** Screen positions spread evenly along the flow path. */
+function pipePoints(camera: THREE.Camera, w: number, h: number) {
+  const st = stageNow(), path = get().preset.flowPath;
+  let k = 0;
+  if (st) for (const id of path) {
+    const i = st.live.eIdx(id);
+    if (i < 0) continue;
+    const per = Math.max(2, Math.floor(96 / path.length));
+    for (let j = 0; j < per && k < 96; j++) {
+      PP.copy(st.live.posAt(i, (j + 0.5) / per));
+      PP.x += st.x;
+      PP.project(camera);
+      pts[k][0] = ((PP.x + 1) / 2) * w; pts[k++][1] = ((1 - PP.y) / 2) * h;
+    }
+  }
+  while (k < 96) { pts[k][0] = -1e4; pts[k++][1] = -1e4; }
+  return pts;
+}
+const PP = new THREE.Vector3();
+
 function Overlay() {
   const { camera, size } = useThree();
   useFrame((_, dt) => {
@@ -81,7 +102,7 @@ function Overlay() {
     const s = get();
     const narrow = size.width < 900;
     const talk = (s.question ? 190 : s.toast ? 80 : 0);
-    layoutCards({ l: narrow ? 12 : 188, r: size.width - (narrow ? 12 : s.sel ? 312 : 20), t: narrow ? 120 : s.building ? 176 : s.challenge ? 182 : 108, b: size.height - (s.dock ? 240 : 84) - talk }, Math.min(dt, 0.05), s.layers.heads && !s.spec.gas);
+    layoutCards({ l: narrow ? 12 : 188, r: size.width - (narrow ? 12 : s.sel ? 312 : 20), t: narrow ? 120 : s.building ? 190 : s.challenge ? 182 : 108, b: size.height - (s.dock ? 240 : 84) - talk }, Math.min(dt, 0.05), s.layers.heads && !s.spec.gas, pipePoints(camera, size.width, size.height));
   }, -1);
   return null;
 }
@@ -135,6 +156,8 @@ export function Scene() {
       gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping, stencil: false }}
       camera={{ fov: 34, near: 0.1, far: 140, position: [3, 3, 12] }}
       onPointerMissed={(e) => { if (e.type === 'click') select(null); }}
+      // Driver notes about third-party shaders are for development only.
+      onCreated={({ gl }) => { gl.debug.checkShaderErrors = import.meta.env.DEV; }}
       aria-label="Interactive 3D fluid system"
     >
       <Studio target={target} />

@@ -4,7 +4,7 @@ import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { C, E, type EdgeSpec } from '@/solver/types';
 import { accentMat, darkMetal, glassMaterial, metal, revealOf, steel, useStage, withS } from '../ctx';
-import { current, select } from '../engine';
+import { current, select, pick, tools } from '../engine';
 import { get, setS } from '@/ui/store';
 import { clamp } from '@/design/easing';
 import type { Prop } from '@/presets/edit';
@@ -45,7 +45,7 @@ function useTurn(id: string, prop: Prop, min: number, max: number, perTurn: numb
       window.removeEventListener('pointercancel', up);
       if (controls) controls.enabled = true;
       document.body.style.cursor = '';
-      if (moved) endChange(id, prop, v); else select({ type: 'edge', id });
+      if (moved) endChange(id, prop, v); else if (!tools.claim({ type: 'edge', id })) select({ type: 'edge', id });
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -111,7 +111,7 @@ function Valve({ e, i }: { e: EdgeSpec; i: number }) {
   });
   return (
     <group ref={g}>
-      <mesh geometry={body} material={glass} scale={[0.92, 1, 1]} renderOrder={6} {...hoverProps(e.id)} onClick={(ev) => { ev.stopPropagation(); select({ type: 'edge', id: e.id }); }} />
+      <mesh geometry={body} material={glass} scale={[0.92, 1, 1]} renderOrder={6} {...hoverProps(e.id)} onClick={(ev) => pick(ev, { type: 'edge', id: e.id })} />
       <mesh ref={disc} geometry={gate} material={steel} rotation={[0, 0, Math.PI / 2]} raycast={() => null} />
       <mesh geometry={bonnet} material={metal} position={[0, 1.4, 0]} raycast={() => null} />
       <mesh ref={stemRef} geometry={stem} material={steel} raycast={() => null} />
@@ -155,7 +155,7 @@ function Pump({ e, i }: { e: EdgeSpec; i: number }) {
   });
   return (
     <group ref={g}>
-      <mesh geometry={volute} material={glass} rotation={[Math.PI / 2, 0, 0]} renderOrder={6} {...hoverProps(e.id)} onClick={(ev) => { ev.stopPropagation(); select({ type: 'edge', id: e.id }); }} />
+      <mesh geometry={volute} material={glass} rotation={[Math.PI / 2, 0, 0]} renderOrder={6} {...hoverProps(e.id)} onClick={(ev) => pick(ev, { type: 'edge', id: e.id })} />
       <mesh geometry={voluteRing} material={metal} position={[0, 0, 0.85]} raycast={() => null} />
       <mesh geometry={voluteRing} material={metal} position={[0, 0, -0.85]} raycast={() => null} />
       <group ref={imp}>

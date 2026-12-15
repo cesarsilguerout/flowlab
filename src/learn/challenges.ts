@@ -26,17 +26,17 @@ export const CHALLENGES: Challenge[] = [
     },
   },
   {
-    id: 'nocav', name: 'Beat the boil', preset: 'siphon', goal: 'Raise the ridge above 11 m and keep Pin A liquid for 6 s.',
+    id: 'nocav', name: 'Beat the boil', preset: 'siphon', goal: 'Raise the ridge to 13.5 m and keep Pin B above vapor pressure for 6 s.',
     make: () => {
       const h = hold(6);
       return (l, dt) => {
-        const s = get(), pin = s.probes.find((p) => p.id === 'A');
+        const s = get(), pin = s.probes.find((p) => p.id === 'B');
         const i = pin ? l.eIdx(pin.edge) : 0;
-        const pv = l.h(HD.Pvap) - PATM, P = l.e(i, E.minP), top = Math.max(...Array.from({ length: 21 }, (_, k) => l.at(i, k / 20, C.z)));
+        const pv = l.h(HD.Pvap) - PATM, P = pin ? Math.min(l.at(i, pin.s, C.P), l.e(i, E.minP)) : l.e(i, E.minP), top = Math.max(...Array.from({ length: 21 }, (_, k) => l.at(i, k / 20, C.z)));
         const flow = l.e(i, E.Q);
-        const ok = top > 11 && P > pv && flow > 0.002;
+        const ok = top >= 13.49 && P > pv && flow > 0.002;
         const g = h(ok, dt);
-        return { progress: g, state: g >= 1 ? 'win' : 'run', line: top <= 11 ? `Ridge at ${fmtU(top, 'length', s.units)}` : flow <= 0.002 ? 'Keep it flowing' : `Margin ${fmtU(P - pv, 'pressure', s.units)}` };
+        return { progress: g, state: g >= 1 ? 'win' : 'run', line: top < 13.49 ? `Ridge at ${fmtU(top, 'length', s.units)}` : flow <= 0.002 ? 'Keep it flowing' : `Margin ${fmtU(P - pv, 'pressure', s.units)}` };
       };
     },
   },

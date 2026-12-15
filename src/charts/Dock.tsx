@@ -207,9 +207,9 @@ export function Dock() {
             <div className="min-w-0 flex-[1.15]">
               <div className="flex h-7 items-center pl-2">
                 <div role="tablist" aria-label="Time series" className="flex gap-0.5">
-                  {tabs.map((t) => <button key={t} type="button" role="tab" aria-selected={t === tab} onClick={() => setWant(t)} className={`relative h-7 rounded-md px-2 text-[12px] before:absolute before:-inset-y-[7px] before:inset-x-0 ${t === tab ? 'bg-accent/[0.14] text-ink' : 'text-mute hover:text-ink'}`}>{TL[t]}</button>)}
+                  {tabs.map((t) => <button key={t} type="button" role="tab" aria-selected={t === tab} onClick={() => setWant(t)} className={`tiny relative h-7 rounded-md px-2 text-[12px] before:absolute before:-inset-y-[7px] before:inset-x-0 ${t === tab ? 'bg-accent/[0.14] text-ink' : 'text-mute hover:text-ink'}`}>{TL[t]}</button>)}
                 </div>
-                <button type="button" aria-label="Hide charts" className="relative ml-auto grid h-7 w-8 place-items-center rounded-md text-mute before:absolute before:-inset-[6px] hover:text-ink" onClick={() => setS({ dock: false, scrub: null })}><Icon name="down" size={16} /></button>
+                <button type="button" aria-label="Hide charts" className="tiny relative ml-auto grid h-7 w-8 place-items-center rounded-md text-mute before:absolute before:-inset-[6px] hover:text-ink" onClick={() => setS({ dock: false, scrub: null })}><Icon name="down" size={16} /></button>
               </div>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>

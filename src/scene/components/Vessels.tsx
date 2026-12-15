@@ -5,7 +5,7 @@ import { C, E, HD, N, type NodeSpec } from '@/solver/types';
 import { darkMetal, glassMaterial, metal, revealOf, useStage, withS } from '../ctx';
 import { WATER_FRAG, WATER_VERT, SURFACE_FRAG, SURFACE_VERT } from '../shaders/common';
 import { get, setS } from '@/ui/store';
-import { select } from '../engine';
+import { pick } from '../engine';
 import { approach, clamp } from '@/design/easing';
 import { Jet } from './Jet';
 
@@ -37,7 +37,7 @@ function useHandlers(n: NodeSpec): Handlers {
   return {
     onPointerOver: (ev: ThreeEvent<PointerEvent>) => { ev.stopPropagation(); if (!stage.leaving) setS({ hover: { type: 'node', id: n.id } }); document.body.style.cursor = 'pointer'; },
     onPointerOut: () => { if (get().hover?.id === n.id) setS({ hover: null }); document.body.style.cursor = ''; },
-    onClick: (ev: ThreeEvent<MouseEvent>) => { ev.stopPropagation(); if (ev.delta < 6 && !stage.leaving) select({ type: 'node', id: n.id }); },
+    onClick: (ev: ThreeEvent<MouseEvent>) => { if (!stage.leaving) pick(ev, { type: 'node', id: n.id }); },
   };
 }
 
