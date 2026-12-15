@@ -78,7 +78,7 @@
 html, body, #root { height: 100%; }
 body {
   margin: 0; overflow: hidden; background: var(--void); color: var(--ink);
-  font-family: 'Inter Variable', Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.4;
+  font-family: 'Work Sans Variable', 'Work Sans', system-ui, sans-serif; font-size: 13px; line-height: 1.4;
   -webkit-font-smoothing: antialiased; overscroll-behavior: none; user-select: none; -webkit-user-select: none;
 }
 canvas { touch-action: none; }
@@ -122,8 +122,8 @@ canvas { touch-action: none; }
 .ctl-solid:hover, .ctl-solid:active { background-color: var(--solid-hover); color: var(--solid-ink); }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.num { font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-feature-settings: 'zero' 0; }
-.unit { font-size: 0.8em; opacity: 0.6; margin-left: 0.3em; font-family: 'Inter Variable', Inter, sans-serif; }
+.num { font-family: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; word-spacing: 0.14em; }
+.unit { font-size: 0.8em; opacity: 0.6; margin-left: 0.3em; font-family: 'Work Sans Variable', 'Work Sans', sans-serif; }
 
 /* Knobs of sliders and switches. At rest a solid bead; while held it swells into a lens. `.lens` is the track as seen
    through it: drawn larger and bent toward the rim, so no browser needs a backdrop filter for it. */

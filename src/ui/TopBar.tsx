@@ -26,7 +26,7 @@ export function TopBar() {
         <span className="mx-1 h-6 w-px bg-line max-[799px]:hidden" />
         <label className="flex items-center gap-3.5 pl-1.5 pr-3 max-[799px]:hidden">
           <span className="text-mute max-[1219px]:hidden">Time</span>
-          <span className="w-[104px] max-[1219px]:w-[60px]"><Range label="Time scale" value={ts} min={0.1} max={10} step={0.1} log onChange={(v) => setTimeScale(Math.abs(v - 1) < 0.06 ? 1 : v)} valueText={`${ts.toFixed(1)} times`} /></span>
+          <span className="w-[104px] max-[1219px]:w-[60px] max-[849px]:w-[46px]"><Range label="Time scale" value={ts} min={0.1} max={10} step={0.1} log onChange={(v) => setTimeScale(Math.abs(v - 1) < 0.06 ? 1 : v)} valueText={`${ts.toFixed(1)} times`} /></span>
           <span className="num w-[5ch] text-right text-ink">{ts.toFixed(1)}×</span>
         </label>
         {/* Phones hide the corner panel, so the switch lives here. */}

@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/inter/index.css';
-import '@fontsource-variable/jetbrains-mono/index.css';
+import '@fontsource-variable/work-sans/index.css';
+import '@fontsource-variable/instrument-sans/index.css';
 import './design/tokens.css';
 import { App } from './App';
 

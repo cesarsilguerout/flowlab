@@ -9,7 +9,7 @@ export interface Frame { x: Float64Array | number[]; ys: (Float64Array | number[
 
 const AXIS = { dark: 'rgba(214,228,245,0.6)', light: 'rgba(24,42,62,0.74)' };
 const GRID = { dark: 'rgba(255,255,255,0.05)', light: 'rgba(22,54,90,0.09)' };
-const FONT = '11px "JetBrains Mono Variable", "JetBrains Mono", monospace';
+const FONT = '11px "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif';
 const tick = (v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(Math.abs(v) >= 10000 ? 0 : 1)}k` : Number(v.toPrecision(3)).toString()).replace('-', '−');
 
 /** Thin uPlot wrapper, fed at 30 Hz by `data`. `hover` reports the cursor as a 0..1 fraction of the x range. */
