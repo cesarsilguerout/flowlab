@@ -28,6 +28,16 @@
   --solid-hover: #8deaff;
   /* Glow behind text that floats on the scene. */
   --halo: #07090f;
+  /* Clear glass, for controls only: tint, sheen, lit edge (top left), far edge, rim, shadow. */
+  --clear: rgba(14, 20, 34, 0.48);
+  --sheen: rgba(255, 255, 255, 0.11);
+  --edge: rgba(255, 255, 255, 0.42);
+  --edge-2: rgba(255, 255, 255, 0.2);
+  --rim: rgba(255, 255, 255, 0.07);
+  --float: 0 2px 6px rgba(0, 0, 0, 0.22), 0 14px 38px rgba(0, 0, 0, 0.34);
+  /* Knobs: solid at rest, glass while held. */
+  --knob: #f4fbff;
+  --knob-held: rgba(255, 255, 255, 0.1);
   color-scheme: dark;
 }
 :root[data-theme='light'] {
@@ -53,6 +63,14 @@
   --solid-ink: #ffffff;
   --solid-hover: #066182;
   --halo: #eef3f8;
+  --clear: rgba(255, 255, 255, 0.44);
+  --sheen: rgba(255, 255, 255, 0.6);
+  --edge: #ffffff;
+  --edge-2: rgba(255, 255, 255, 0.8);
+  --rim: rgba(22, 48, 78, 0.13);
+  --float: 0 1px 3px rgba(30, 58, 92, 0.12), 0 12px 32px rgba(30, 58, 92, 0.17);
+  --knob: #ffffff;
+  --knob-held: rgba(255, 255, 255, 0.35);
   color-scheme: light;
 }
 @media (pointer: coarse) { :root { --hit: 44px; } [role='radio'] { min-height: 44px !important; } .tiny::before { inset: -8px !important; } }
@@ -65,54 +83,89 @@ body {
 }
 canvas { touch-action: none; }
 
-/* Floating glass. The tinted under-layer keeps text readable over a bright scene. */
+/* Calm glass, for numbers and charts. The tinted under-layer keeps text readable over a bright scene. */
 .panel {
   background: linear-gradient(var(--glass), var(--glass)), var(--panel);
   border-radius: 16px;
   box-shadow: inset 0 0 0 1px var(--line), var(--lift);
   -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2);
 }
+/* Clear glass, for groups of controls. Inset shadows draw the edge, so it also holds still on groups that scroll.
+   The 18px corner is concentric with the 12px buttons inside 6px of padding. */
+.glass {
+  background: linear-gradient(180deg, var(--sheen), transparent 55%), var(--clear);
+  border-radius: 18px;
+  box-shadow: inset 1px 1px 0.5px var(--edge), inset -1px -1px 0.5px var(--edge-2), 0 0 0 1px var(--rim), var(--float);
+  /* Dimmed in the dark, so labels stay readable over bright water. Written out: older Safari may not take variables here. */
+  -webkit-backdrop-filter: blur(14px) saturate(1.5) brightness(0.58); backdrop-filter: blur(14px) saturate(1.5) brightness(0.58);
+}
+:root[data-theme='light'] .glass { -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
 .ctl {
   min-height: var(--hit); border-radius: 12px; color: var(--mute);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px;
-  transition: background-color 180ms, color 180ms, box-shadow 180ms; white-space: nowrap;
+  transition: background-color 180ms, color 180ms, box-shadow 180ms, scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1); white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
-.ctl:hover { background: rgb(var(--tint) / 0.06); color: var(--ink); }
-.ctl:active { background: rgb(var(--tint) / 0.1); }
-.ctl[aria-pressed='true'], .ctl[aria-checked='true'], .ctl[aria-selected='true'] {
-  color: var(--ink); background: rgb(var(--accent-rgb) / 0.12); box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.28);
+.ctl:hover { background-color: rgb(var(--tint) / 0.06); color: var(--ink); }
+/* Pressing swells. Shrinking would pull the edge out from under the pointer and lose the click. */
+.ctl:active { background-color: rgb(var(--tint) / 0.1); transition-duration: 90ms; }
+.ctl:active:not([role='option'], [role='switch']) { scale: 1.035; box-shadow: inset 1px 1px 0.5px var(--edge), inset -1px -1px 0.5px var(--edge-2); }
+.ctl[aria-pressed='true'], .ctl[aria-checked='true'], .ctl[aria-selected='true'], .seg {
+  color: var(--ink); background-color: rgb(var(--accent-rgb) / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.26), inset 1px 1px 0.5px var(--edge-2);
 }
+.seg { transition: inset 260ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+[role='radio']:active > .seg { inset: -2px; }
 .ctl:disabled { opacity: 0.4; pointer-events: none; }
-.ctl-solid { background: var(--accent); color: var(--solid-ink); font-weight: 600; }
-.ctl-solid:hover { background: var(--solid-hover); color: var(--solid-ink); }
+.ctl-solid { background-color: var(--accent); color: var(--solid-ink); font-weight: 600; box-shadow: inset 1px 1px 0.5px rgba(255, 255, 255, 0.5); }
+.ctl-solid:hover, .ctl-solid:active { background-color: var(--solid-hover); color: var(--solid-ink); }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .num { font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-feature-settings: 'zero' 0; }
 .unit { font-size: 0.8em; opacity: 0.6; margin-left: 0.3em; font-family: 'Inter Variable', Inter, sans-serif; }
 
-/* Range slider: a thin track with a generous hit area. */
-input[type='range'].rng {
-  -webkit-appearance: none; appearance: none; width: 100%; height: var(--hit); margin: 0; background: transparent; cursor: pointer;
-  --p: 50%;
+/* Knobs of sliders and switches. At rest a solid bead; while held it swells into a lens. `.lens` is the track as seen
+   through it: drawn larger and bent toward the rim, so no browser needs a backdrop filter for it. */
+.knob {
+  position: absolute; inset: 0; border-radius: 99px; display: grid; place-items: center; color: #12202f;
+  background-color: var(--knob); box-shadow: var(--thumb-shadow);
+  transition: inset 380ms cubic-bezier(0.3, 1.5, 0.5, 1), background-color 300ms, box-shadow 300ms, color 300ms;
 }
-input[type='range'].rng::-webkit-slider-runnable-track {
-  height: 4px; border-radius: 4px;
-  background: linear-gradient(90deg, var(--accent) var(--p), var(--track) var(--p));
+.knob > svg { position: relative; }
+.lens { position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 300ms; }
+.rng[data-held] .knob, [role='switch']:active .knob {
+  inset: -3px -8px; color: var(--ink); background-color: var(--knob-held);
+  box-shadow: inset 1px 1px 1px var(--edge), inset -1px -1px 1px var(--edge-2), inset 0 0 6px var(--edge-2), 0 0 0 1px var(--rim), 0 4px 14px rgba(0, 0, 0, 0.28);
+  transition-duration: 200ms, 120ms, 120ms, 120ms;
 }
-input[type='range'].rng::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
-input[type='range'].rng::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--accent); }
-input[type='range'].rng::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: #f4fbff; border: 0;
-  box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.14), var(--thumb-shadow); transition: box-shadow 180ms, transform 180ms;
-}
-input[type='range'].rng::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #f4fbff; border: 0; box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / 0.14); }
-input[type='range'].rng:hover::-webkit-slider-thumb, input[type='range'].rng:active::-webkit-slider-thumb { box-shadow: 0 0 0 7px rgb(var(--accent-rgb) / 0.2), var(--thumb-shadow); }
-input[type='range'].rng:active::-webkit-slider-thumb { transform: scale(1.1); }
+.rng[data-held] .lens, [role='switch']:active .lens { opacity: 1; transition-duration: 120ms; }
+[role='switch'] .knob > .lens { inset: 3px; background: var(--on-track); }
+[role='switch']:active .knob { inset: -3px -5px; }
 
-input[type='range'].rng:focus-visible { outline: none; }
-input[type='range'].rng:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--void), 0 0 0 5px var(--accent); }
-input[type='range'].rng:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--void), 0 0 0 5px var(--accent); }
+/* Range slider: a native input on top for pointer, keyboard and screen readers, drawn by the spans under it.
+   --p is 0 to 1. The 18px native thumb is see-through and sits exactly where the bead is drawn. */
+@property --gap { syntax: '<length>'; inherits: true; initial-value: 8px; }
+.rng { --x: calc(9px + var(--p) * (100% - 18px)); --gap: 8px; position: relative; display: block; width: 100%; height: var(--hit); transition: --gap 200ms; }
+.rng[data-held] { --gap: 16px; }
+.rng-in { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; }
+.rng-in::-webkit-slider-runnable-track { height: 18px; background: transparent; }
+.rng-in::-moz-range-track { height: 18px; background: transparent; }
+.rng-in::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border: 0; background: transparent; }
+.rng-in::-moz-range-thumb { width: 18px; height: 18px; border: 0; background: transparent; }
+.rng-track, .rng-at { position: absolute; top: 50%; pointer-events: none; }
+/* The track stops at the knob, so glass shows only the lens view of it. */
+.rng-track {
+  left: 0; right: 0; height: 4px; margin-top: -2px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent) calc(var(--x) - var(--gap)), transparent 0 calc(var(--x) + var(--gap)), var(--track) 0);
+}
+.rng-at { left: var(--x); width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+.rng .lens {
+  background: linear-gradient(90deg, var(--accent) 50%, var(--track) 0);
+  clip-path: polygon(0 42%, 6% 35%, 15% 31%, 30% 28%, 50% 27%, 70% 28%, 85% 31%, 94% 35%, 100% 42%, 100% 58%, 94% 65%, 85% 69%, 70% 72%, 50% 73%, 30% 72%, 15% 69%, 6% 65%, 0 58%);
+}
+.rng:not([data-held]):hover .knob { box-shadow: 0 0 0 5px rgb(var(--accent-rgb) / 0.2), var(--thumb-shadow); }
+.rng-in:focus-visible { outline: none; }
+.rng-in:focus-visible ~ .rng-at .knob { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Pin cards fold to the essentials when space is tight and open under the pointer. */
 .more { grid-template-rows: 1fr; transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -136,4 +189,31 @@ input[type='range'].rng:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px 
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 120ms !important; animation-duration: 120ms !important; animation-iteration-count: 1 !important; }
+  /* Held knobs still turn to glass, but nothing swells. */
+  .ctl:active:not(#_) { scale: none; }
+  .knob.knob.knob.knob { inset: 0 !important; }
+  [role='radio']:active > .seg { inset: 0; }
+  .rng[data-held] { --gap: 8px; }
+}
+
+/* Without backdrop blur, clear glass would leave text on the bare scene. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel, .glass { background: rgb(var(--pop) / 0.92); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:root { --line: rgb(var(--tint) / 0.22); --rim: rgb(var(--tint) / 0.22); --knob-held: var(--knob); }
+  .panel, .glass { background: rgb(var(--pop)) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .knob.knob.knob { color: #12202f; }
+  .knob.knob > .lens { opacity: 0; }
+  .knob.knob.knob { inset: 0; }
+  .rng[data-held] { --gap: 8px; }
+}
+@media (prefers-contrast: more) {
+  :root:root { --mute: var(--ink); --faint: var(--ink); --line: rgb(var(--tint) / 0.55); --rim: rgb(var(--tint) / 0.55); --track: rgb(var(--tint) / 0.5); }
+  .knob.knob.knob { box-shadow: 0 0 0 1.5px var(--void), 0 0 0 3px var(--ink); }
+  .ctl[aria-pressed='true'], .ctl[aria-checked='true'], .ctl[aria-selected='true'], .seg { box-shadow: inset 0 0 0 2px var(--accent); }
+}
+@media (forced-colors: active) {
+  .rng-track, .knob { forced-color-adjust: none; background: ButtonText; }
+  .panel, .glass { border: 1px solid CanvasText; }
 }

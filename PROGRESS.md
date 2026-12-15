@@ -15,8 +15,10 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - **M9 Release** production build, share image, README, final QA.
 - **Floor grid and ruler** the grid is hidden until a part is placed or dragged in build mode, or kept on with the toggle next to Fit all (remembered locally). The elevation ruler spans only the parts on screen.
 - **Light mode** follows the device until the switch next to Model is used (remembered locally; choosing the device's own setting follows it again). The scene has its own light, floor shadows, glass, water, particles and color scales.
+- **Liquid glass controls** clear glass on the control groups, with a lit edge and a press that swells. Slider and switch knobs turn into a lens while held. Number cards, charts and popups keep the calm `.panel`.
 
 ## Next
+- Look at the glass in real Safari and Firefox. It was only run in Chrome.
 - Measure on a MacBook Air M4 (see Known limitations).
 - Optional: importing an exported JSON system. Export exists, import does not, and the spec asked only for export.
 
@@ -25,6 +27,7 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - `node qa/interact.mjs --url <server>`: handwheel, pins, scrub, math, pause/reset, predict, seven flights, the 2 L/s challenge, build mode, light and dark, reduced motion, touch, console, outside requests.
 - `node qa/load.mjs`: first visit with automatic quality, coach marks, second visit.
 - `node qa/shoot.mjs --perf --theme light|dark`: screenshots and frame times.
+- `node qa/glass.mjs`: held knobs and pressed buttons, reduced transparency, more contrast, reduced motion, no blur, and label contrast with bright water behind the glass.
 - `node qa/themes.mjs --theme light|dark`: layers, other fluids, cavitation, inspector, math, menu and build mode.
 
 ## Decisions
@@ -38,6 +41,11 @@ Resume line: **"Read PROGRESS.md and continue from Next"**
 - The ruler (`src/scene/ruler.ts`) is measured from the drawn parts once per display frame and stands left of them, inside the area free of panels.
 - Quality tiers: high (20,000 particles, mirror floor, SSAO), mid (20,000, neither), low (5,000).
 - Dark adds light in a black room (ACES, bloom). Light is tinted glass and ink on paper (neutral tone mapping, no bloom, normal blending, one shadow-casting light). The `day` uniform in `src/design/theme.ts` picks the branch, so switching never rebuilds the simulation.
+- Glass follows Apple's guidance adapted to the web: only the control layer gets it (`.glass`), never glass on glass, with concentric corners. Solid panels replace it for reduced transparency and more contrast.
+- The knob's view of its track (`.lens` in `tokens.css`) is drawn larger and bent with CSS, not with a displacement filter. It works the same in every browser and costs nothing per frame.
+- The slider is still a native range input. It is see-through and sits over the drawn track and knob.
+- Dark glass dims what is behind it. Without that, labels over bright water fell to 3:1; now the lowest measured is above 4.5:1 in both themes.
+- `build.cssTarget` in `vite.config.ts` keeps `-webkit-backdrop-filter` in the build for Safari before 18.
 - Color scales brighten with value in the dark and darken with value in the light. `colormaps.test.ts` checks both stay in order.
 - Shader info logs are off in production only. N8AO, a third-party pass, logs a harmless X3595 driver note at tier high in development.
 - The siphon challenge asks for a 13.5 m ridge: it boils with default settings and is fixed by raising the lake.

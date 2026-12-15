@@ -227,7 +227,7 @@ export function Dock() {
             </div>
           </motion.section>
         ) : (
-          <motion.button key="tab" type="button" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} transition={uiTransition()} className="panel ctl pointer-events-auto !rounded-ctl" onClick={() => setS({ dock: true })}><Icon name="up" size={16} />Charts</motion.button>
+          <motion.button key="tab" type="button" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} transition={uiTransition()} className="glass ctl pointer-events-auto !rounded-ctl" onClick={() => setS({ dock: true })}><Icon name="up" size={16} />Charts</motion.button>
         )}
       </AnimatePresence>
     </div>

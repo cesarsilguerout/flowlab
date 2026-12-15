@@ -17,13 +17,13 @@ export function TopBar() {
   const busy = useStore((s) => !!s.challenge);
   return (
     <motion.header {...enter(0.1, 0, -18)} className="pointer-events-none fixed inset-x-0 top-4 z-30 flex flex-col items-center gap-2 px-3 max-[899px]:top-3 max-[899px]:min-[700px]:items-start">
-      <div className="panel pointer-events-auto flex items-center gap-1 p-1.5" role="toolbar" aria-label="Simulation">
+      <div className="glass pointer-events-auto flex items-center gap-1 p-1.5" role="toolbar" aria-label="Simulation">
         <Select<PresetId> label="Preset" value={id} wide={196} options={[...PRESETS.map((p) => ({ id: p.id, label: p.name })), { id: 'build', label: 'Build your own' }]} onChange={(v) => (v === 'build' ? enterBuild() : v !== id && loadPreset(v))} />
         <span className="mx-1 h-6 w-px bg-line" />
         <button type="button" className="ctl !px-[10px] text-ink" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)}><Icon name={playing ? 'pause' : 'play'} /></button>
         <button type="button" className="ctl !px-[10px]" aria-label="Reset" onClick={reset}><Icon name="reset" /></button>
         <span className="mx-1 h-6 w-px bg-line max-[799px]:hidden" />
-        <label className="flex items-center gap-2.5 pl-1.5 pr-3 max-[799px]:hidden">
+        <label className="flex items-center gap-3.5 pl-1.5 pr-3 max-[799px]:hidden">
           <span className="text-mute max-[899px]:hidden">Time</span>
           <span className="w-[104px] max-[899px]:w-[60px]"><Range label="Time scale" value={ts} min={0.1} max={10} step={0.1} log onChange={(v) => setTimeScale(Math.abs(v - 1) < 0.06 ? 1 : v)} valueText={`${ts.toFixed(1)} times`} /></span>
           <span className="num w-[5ch] text-right text-ink">{ts.toFixed(1)}×</span>

@@ -15,7 +15,7 @@ import { Icon } from './icons';
 export function LearnBar() {
   const predict = useStore((s) => s.predict), ch = useStore((s) => s.challenge), n = useStore((s) => s.probes.length);
   return (
-    <motion.div initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ ...uiTransition(), delay: 0.2 }} className="panel fixed right-4 top-4 z-30 flex items-center gap-0.5 p-1.5 max-[899px]:right-3 max-[899px]:top-3 max-[699px]:hidden">
+    <motion.div initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ ...uiTransition(), delay: 0.2 }} className="glass fixed right-4 top-4 z-30 flex items-center gap-0.5 p-1.5 max-[899px]:right-3 max-[899px]:top-3 max-[699px]:hidden">
       <button type="button" className="ctl !px-2.5" disabled={n >= 4} onClick={addPin} aria-label="Add a probe pin"><Icon name="plus" size={16} />Pin</button>
       <Toggle label="Predict mode" on={predict} onChange={(v) => { setS({ predict: v }); if (!v) dismissQuestion(); }}>Predict</Toggle>
       <Select label="Challenge" align="right" value={ch} options={[...CHALLENGES.map((c) => ({ id: c.id, label: c.name })), ...(ch ? [{ id: 'off', label: 'Stop challenge' }] : [])]} onChange={startChallenge} />
@@ -175,7 +175,7 @@ export function BuildBar() {
     <AnimatePresence>
       {on && (
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={uiTransition()} className={`pointer-events-none fixed top-[112px] z-20 flex flex-col items-center gap-2 max-[899px]:inset-x-0 ${sel ? 'left-[186px] right-[312px]' : 'inset-x-0'}`}>
-          <div role="toolbar" aria-label="Build" className="panel scroll pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto p-1.5">
+          <div role="toolbar" aria-label="Build" className="glass scroll pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto p-1.5">
             {PARTS.map(([t, n, ic]) => <button key={t} type="button" aria-pressed={b.tool === t} className="ctl !px-2.5" onClick={() => setTool(t)}><Icon name={ic} size={18} /><span className={sel ? 'sr-only' : 'max-[1279px]:sr-only'}>{n}</span></button>)}
             <span className="mx-1 h-6 w-px shrink-0 bg-line" />
             <button type="button" aria-pressed={b.tool === 'connect'} className="ctl !px-2.5" onClick={() => setTool('connect')}><Icon name="pipe" size={18} />Connect</button>

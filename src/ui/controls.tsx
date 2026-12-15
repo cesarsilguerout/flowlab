@@ -13,18 +13,22 @@ export function Range({ value, min, max, step, log, label, valueText, onChange, 
   const x = Math.min(b, Math.max(a, f(value)));
   const last = useRef(value);
   const active = useRef(false);
-  const begin = () => { if (!active.current) { active.current = true; onStart?.(); } };
-  const end = () => { clearTimeout(idle.current); if (active.current) { active.current = false; onEnd?.(last.current); } };
+  const box = useRef<HTMLSpanElement>(null);
+  const begin = () => { if (!active.current) { active.current = true; box.current?.setAttribute('data-held', ''); onStart?.(); } };
+  const end = () => { clearTimeout(idle.current); if (active.current) { active.current = false; box.current?.removeAttribute('data-held'); onEnd?.(last.current); } };
   // A run of key presses counts as one change, committed once the keys go quiet.
   const idle = useRef<ReturnType<typeof setTimeout>>();
   const keyUp = () => { clearTimeout(idle.current); idle.current = setTimeout(end, 650); };
   return (
-    <input
-      type="range" className="rng" aria-label={label} aria-valuetext={valueText} min={a} max={b} step={log ? (b - a) / 200 : step} value={x}
-      style={{ ['--p' as string]: `${((x - a) / (b - a || 1)) * 100}%` }}
-      onPointerDown={begin} onPointerUp={end} onPointerCancel={end} onKeyDown={(e) => { if (/Arrow|Page|Home|End/.test(e.key)) { clearTimeout(idle.current); begin(); } }} onKeyUp={keyUp} onBlur={end}
-      onChange={(e) => { const v = Number(e.target.value); last.current = log ? Math.exp(v) : v; onChange(last.current); }}
-    />
+    <span ref={box} className="rng" style={{ ['--p' as string]: (x - a) / (b - a || 1) }}>
+      <input
+        type="range" className="rng-in" aria-label={label} aria-valuetext={valueText} min={a} max={b} step={log ? (b - a) / 200 : step} value={x}
+        onPointerDown={begin} onPointerUp={end} onPointerCancel={end} onKeyDown={(e) => { if (/Arrow|Page|Home|End/.test(e.key)) { clearTimeout(idle.current); begin(); } }} onKeyUp={keyUp} onBlur={end}
+        onChange={(e) => { const v = Number(e.target.value); last.current = log ? Math.exp(v) : v; onChange(last.current); }}
+      />
+      <span aria-hidden className="rng-track" />
+      <span aria-hidden className="rng-at"><span className="knob"><span className="lens" /></span></span>
+    </span>
   );
 }
 
@@ -85,7 +89,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={o.id === value} onClick={() => onChange(o.id)}
           className={`relative flex-1 whitespace-nowrap rounded-[9px] px-2.5 transition-colors ${size === 'sm' ? 'text-[12px]' : ''} ${o.id === value ? 'text-ink' : 'text-mute hover:text-ink'}`} style={{ minHeight: 'calc(var(--hit) - 6px)' }}>
-          {o.id === value && <motion.span layoutId={id} transition={uiTransition()} className="absolute inset-0 rounded-[9px] bg-accent/[0.14] shadow-[inset_0_0_0_1px_rgb(var(--accent-rgb)/0.28)]" />}
+          {o.id === value && <motion.span layoutId={id} transition={uiTransition()} className="absolute inset-0 rounded-[9px] seg" />}
           <span className="relative">{o.label}</span>
         </button>
       ))}
@@ -97,8 +101,8 @@ export function ThemeSwitch({ className = '' }: { className?: string }) {
   const on = useTheme((s) => s.theme === 'light');
   return (
     <button type="button" role="switch" aria-checked={on} aria-label="Light mode" title={on ? 'Switch to dark mode' : 'Switch to light mode'} onClick={() => setTheme(on ? 'dark' : 'light')} className={`ctl shrink-0 !bg-transparent !px-[4px] !shadow-none hover:!bg-tint/[0.06] ${className}`}>
-      <span className="relative h-[24px] w-[42px] rounded-full bg-tint/[0.14]">
-        <motion.span className="absolute top-[2px] grid h-5 w-5 place-items-center rounded-full bg-white text-[#12202f] shadow" animate={{ left: on ? 20 : 2 }} transition={uiTransition()} initial={false}><Icon name={on ? 'sun' : 'moon'} size={14} /></motion.span>
+      <span className="relative h-[24px] w-[42px] rounded-full bg-tint/[0.14]" style={{ ['--on-track' as string]: 'rgb(var(--tint) / 0.14)' }}>
+        <motion.span className="absolute top-[2px] h-5 w-5" animate={{ left: on ? 20 : 2 }} transition={uiTransition()} initial={false}><span className="knob"><span className="lens" /><Icon name={on ? 'sun' : 'moon'} size={14} /></span></motion.span>
       </span>
     </button>
   );
@@ -107,8 +111,8 @@ export function Toggle({ on, onChange, children, label }: { on: boolean; onChang
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="ctl !bg-transparent !shadow-none hover:!bg-tint/[0.06]">
       <span>{children}</span>
-      <span className="relative h-[20px] w-[34px] rounded-full transition-colors" style={{ background: on ? 'var(--accent)' : 'rgb(var(--tint) / 0.16)' }}>
-        <motion.span className="absolute top-[2px] h-4 w-4 rounded-full bg-white shadow" animate={{ left: on ? 16 : 2 }} transition={uiTransition()} initial={false} />
+      <span className="relative h-[20px] w-[34px] rounded-full transition-colors" style={{ background: 'var(--on-track)', ['--on-track' as string]: on ? 'var(--accent)' : 'rgb(var(--tint) / 0.16)' }}>
+        <motion.span className="absolute top-[2px] h-4 w-4" animate={{ left: on ? 16 : 2 }} transition={uiTransition()} initial={false}><span className="knob"><span className="lens" /></span></motion.span>
       </span>
     </button>
   );

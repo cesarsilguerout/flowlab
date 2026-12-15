@@ -10,7 +10,7 @@ import { Icon } from './icons';
 export function Corner() {
   const u = useStore((s) => s.units), abs = useStore((s) => s.abs), grid = useStore((s) => s.gridOn);
   return (
-    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ ...uiTransition(), delay: 0.35 }} className="panel fixed bottom-4 right-4 z-20 flex h-[200px] w-[148px] flex-col justify-between p-2 max-[699px]:hidden">
+    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ ...uiTransition(), delay: 0.35 }} className="glass fixed bottom-4 right-4 z-20 flex h-[200px] w-[148px] flex-col justify-between p-2 max-[699px]:hidden">
       <div className="flex gap-1">
         <button type="button" className="ctl min-w-0 flex-1 !px-1" onClick={() => { select(null); cam.fitAll(1100); }}><Icon name="fit" size={18} />Fit all</button>
         <button type="button" className="ctl shrink-0 !px-[11px]" aria-label="Always show the floor grid" title="Always show the floor grid" aria-pressed={grid} onClick={() => setGrid(!grid)}><Icon name="grid" size={18} /></button>

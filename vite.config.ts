@@ -8,6 +8,8 @@ export default defineConfig({
   worker: { format: 'es' },
   build: {
     target: 'es2022',
+    // Without this the minifier drops -webkit-backdrop-filter, and Safari before 18 shows no blur.
+    cssTarget: ['chrome107', 'safari15', 'firefox104'],
     chunkSizeWarningLimit: 1600,
     rollupOptions: { output: { manualChunks: { three: ['three'], katex: ['katex'] } } },
   },
